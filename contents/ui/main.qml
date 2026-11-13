@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Window
 
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
@@ -22,31 +23,70 @@ PlasmoidItem {
     property string toLang: "Japanese"
     property string translationEngine: "ai"  // "offline", "google", or "ai"
 
-    // Conversation history for the selected AI provider.
+   //Histórico de conversas para o provedor de IA selecionado.
     property var aiChatHistory: []
     property string activeAiProvider: ""
 
-    // Shared state used by both representations.
+    //Estado compartilhado usado por ambas as representações.
     property string translationOutput: ""
     property string panelResultText: ""
     property bool panelResultMode: false
     property bool translationInProgress: false
 
     onExpandedChanged: {
-        // After the panel result popup is closed, the full representation should
-        // return to its normal desktop interface the next time it is shown.
-        if (!expanded) {
+        //Depois que o pop-up de resultado do painel for fechado, a representação completa deverá
+        //retorna à interface normal da área de trabalho na próxima vez que for mostrado.
+        if (!root.expanded) {
             root.panelResultMode = false;
         }
     }
 
-    // Compact representation used in a panel: input and action stay directly
-    // inside the panel instead of being hidden behind an icon.
-    compactRepresentation: Item {
+    //Representação compacta usada em um painel: entrada e ação ficam diretamente
+    //dentro do painel em vez de ficar escondido atrás de um ícone.
+    compactRepresentation: FocusScope {
         id: compactRepresentationItem
-        // Give the panel representation an explicit horizontal footprint.
-        // Without this, Plasma can size the applet from the button alone and
-        // leave the TextField with no visible width.
+        property bool activatingInput: false
+
+        function activateInput() {
+            //As janelas do painel rejeitam a entrada do teclado até que um miniaplicativo solicite.
+            //O Plasma pode focar outro applet quando o status mudar, então foque
+            //nosso campo depois e ignore essa perda temporária de foco.
+            activatingInput = true;
+            Plasmoid.status = PlasmaCore.Types.AcceptingInputStatus;
+            panelInputField.forceActiveFocus(Qt.MouseFocusReason);
+            if (Window.window) {
+                Window.window.requestActivate();
+            }
+            activatingInput = false;
+        }
+         //Pede ao Plasma para aceitar a entrada, ativa a janela do painel e foca o campo
+         //Quando o foco sai do widget, ele libera esse estado.
+        function releaseInput() {
+            if (!activatingInput && Plasmoid.status === PlasmaCore.Types.AcceptingInputStatus) {
+                Plasmoid.status = PlasmaCore.Types.ActiveStatus;
+            }
+        }
+
+        onActiveFocusChanged: {
+            if (!activeFocus) {
+                releaseInput();
+            }
+        }
+        Window.onActiveChanged: {
+            if (!Window.active) {
+                releaseInput();
+            }
+        }
+        onVisibleChanged: {
+            if (!visible) {
+                releaseInput();
+            }
+        }
+        Component.onDestruction: releaseInput()
+
+        //Dê à representação do painel uma pegada horizontal explícita.
+        //Sem isso, o Plasma pode dimensionar o applet apenas a partir do botão e
+        //deixa o TextField sem largura visível.
         implicitWidth: 360
         implicitHeight: compactLayout.implicitHeight
         Layout.minimumWidth: 260
@@ -65,6 +105,13 @@ PlasmoidItem {
                 Layout.preferredWidth: 260
                 placeholderText: "Enter text to translate"
                 enabled: !root.translationInProgress
+                activeFocusOnTab: true
+
+                onPressed: function(event) {
+                    if (event.button === Qt.LeftButton || event.button === Qt.MiddleButton) {
+                        compactRepresentationItem.activateInput();
+                    }
+                }
 
                 onAccepted: root.translateFromPanel(text)
             }
@@ -77,8 +124,8 @@ PlasmoidItem {
         }
     }
 
-    // The popup/full representation uses a loader so a panel translation can
-    // show only its result, while the desktop keeps the complete work interface.
+    //A representação pop-up/completa usa um carregador para que a tradução do painel possa
+    //mostra apenas o seu resultado, enquanto o desktop mantém a interface de trabalho completa.
     fullRepresentation: Loader {
         id: fullRepresentationLoader
         Layout.minimumWidth: root.panelResultMode ? 360 : 300
