@@ -2,54 +2,84 @@ import QtQuick
 import QtQuick.Controls as QQC2
 import org.kde.kirigami as Kirigami
 
-
 Item {
     id: page
     width: childrenRect.width
     height: childrenRect.height
 
     property alias cfg_googleApiKey: googleKeyField.text
-    property alias cfg_openaiApiKey: openaiKeyField.text
-    property alias cfg_openaiModel: openaiModelCombo.currentText
+    // Keep using the existing setting so current OpenAI keys remain available.
+    property alias cfg_openaiApiKey: aiKeyField.text
+    property alias cfg_aiProvider: aiProviderCombo.currentValue
+    property alias cfg_aiModel: aiModelField.text
     property alias cfg_systemPrompt: systemPromptField.text
-    property alias cfg_customURL: customURLField.text
 
     Kirigami.FormLayout {
         anchors.left: parent.left
         anchors.right: parent.right
 
-
         QQC2.TextField {
-            Kirigami.FormData.label: i18n("Google Translate API Key")
             id: googleKeyField
+            Kirigami.FormData.label: i18n("Google Translate API Key")
             placeholderText: i18n("Enter your Google Translate API key")
         }
 
-        QQC2.TextField {
-            Kirigami.FormData.label: i18n("OpenAI API Key")
-            id: openaiKeyField
-            placeholderText: i18n("Enter your OpenAI API key")
-        }
-
         QQC2.ComboBox {
-            Kirigami.FormData.label: i18n("OpenAI Model")
-            id: openaiModelCombo
-            model: ["gpt-4o", "gpt-4o-mini"]
-            currentIndex: model.indexOf("gpt-4o-mini")
+            id: aiProviderCombo
+            Kirigami.FormData.label: i18n("AI Provider")
+            textRole: "text"
+            valueRole: "value"
+            model: [
+                { text: "OpenAI (GPT)", value: "openai" },
+                { text: "LM Studio", value: "lmstudio" },
+                { text: "Ollama", value: "ollama" },
+                { text: "LocalAI", value: "localai" },
+                { text: "llama.cpp server", value: "llamacpp" },
+                { text: "vLLM", value: "vllm" },
+                { text: "Google Gemini", value: "gemini" },
+                { text: "Anthropic (Claude)", value: "anthropic" },
+                { text: "Groq", value: "groq" },
+                { text: "Mistral AI", value: "mistral" },
+                { text: "DeepSeek", value: "deepseek" },
+                { text: "OpenRouter", value: "openrouter" },
+                { text: "Together AI", value: "together" },
+                { text: "Fireworks AI", value: "fireworks" },
+                { text: "Perplexity", value: "perplexity" },
+                { text: "xAI (Grok)", value: "xai" },
+                { text: "Cerebras", value: "cerebras" },
+                { text: "DeepInfra", value: "deepinfra" },
+                { text: "Hugging Face", value: "huggingface" },
+                { text: "Qwen (DashScope)", value: "qwen" },
+                { text: "SambaNova", value: "sambanova" }
+            ]
         }
 
         QQC2.TextField {
-            Kirigami.FormData.label: i18n("System Prompt")
+            id: aiKeyField
+            Kirigami.FormData.label: i18n("AI Provider API Key")
+            visible: ["lmstudio", "ollama", "localai", "llamacpp", "vllm"].indexOf(aiProviderCombo.currentValue) < 0
+            echoMode: TextInput.Password
+            placeholderText: i18n("Enter the API key for the selected provider")
+        }
+
+        QQC2.TextField {
+            id: aiModelField
+            Kirigami.FormData.label: i18n("AI Model")
+            placeholderText: aiProviderCombo.currentValue === "lmstudio"
+                ? i18n("Enter the model identifier loaded in LM Studio")
+                : aiProviderCombo.currentValue === "ollama"
+                    ? i18n("Enter an installed Ollama model, e.g. llama3.2")
+                    : ["localai", "llamacpp", "vllm"].indexOf(aiProviderCombo.currentValue) >= 0
+                        ? i18n("Enter the model identifier served locally")
+                        : ["openai", "gemini", "mistral"].indexOf(aiProviderCombo.currentValue) >= 0
+                            ? i18n("Leave blank to use the provider default, or enter a model identifier")
+                            : i18n("Enter a model identifier from the selected provider")
+        }
+
+        QQC2.TextField {
             id: systemPromptField
+            Kirigami.FormData.label: i18n("System Prompt")
             placeholderText: i18n("Enter the default System Prompt")
-        }
-
-        QQC2.TextField {
-            Kirigami.FormData.label: i18n("Custom URL for local LLM server")
-            id: customURLField
-            placeholderText: i18n("http://localhost:1234/v1/chat/completions")
         }
     }
 }
-
-

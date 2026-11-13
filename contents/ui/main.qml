@@ -1,214 +1,517 @@
 import QtQuick
 import QtQuick.Layouts
 
+import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
-import org.kde.kirigami as Kirigami
 
 
 PlasmoidItem {
     id: root
-    width: 300
-    height: 400
-    preferredRepresentation: compactRepresentation
 
-    // Store selected languages and translation engine
+    // Prefer the full interface on the desktop. In a panel, Plasma switches to
+    // compactRepresentation when the full representation does not fit.
+    preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Planar
+        ? fullRepresentation
+        : null
+    switchWidth: 300
+    switchHeight: 400
+
+    // Store selected languages and translation engine.
     property string fromLang: "English"
     property string toLang: "Japanese"
-    property string translationEngine: "openai"  // can be "offline", "google", or "openai"
-    // Property to hold conversation history for OpenAI
-    property var openaiChatHistory: []
-    
-    ColumnLayout {
-        anchors.fill: parent
-        spacing: 10
-        // padding: 10
+    property string translationEngine: "ai"  // "offline", "google", or "ai"
 
-        RowLayout {
-            spacing: 10
-            // “From” language selector
-            PlasmaComponents.ComboBox {
-                id: fromLangCombo
-                Layout.fillWidth: true
-                model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian"]  // Extend this list as needed
-                currentIndex: model.indexOf(root.fromLang)
-                onCurrentIndexChanged: {
-                    root.fromLang = model[currentIndex]
-                }
-            }
+    // Conversation history for the selected AI provider.
+    property var aiChatHistory: []
+    property string activeAiProvider: ""
 
-            // Swap button to reverse languages
-            PlasmaComponents.Button {
-                text: "⇄"
-                onClicked: {
-                    var temp = root.fromLang;
-                    root.fromLang = root.toLang;
-                    root.toLang = temp;
-                    fromLangCombo.currentIndex = fromLangCombo.model.indexOf(root.fromLang)
-                    toLangCombo.currentIndex = toLangCombo.model.indexOf(root.toLang)
-                }
-            }
+    // Shared state used by both representations.
+    property string translationOutput: ""
+    property string panelResultText: ""
+    property bool panelResultMode: false
+    property bool translationInProgress: false
 
-            // “To” language selector
-            PlasmaComponents.ComboBox {
-                id: toLangCombo
-                Layout.fillWidth: true
-                model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian"]
-                currentIndex: model.indexOf(root.toLang)
-                onCurrentIndexChanged: {
-                    root.toLang = model[currentIndex]
-                }
-            }
-        }
-
-        // Text input where the user enters text to be translated
-        PlasmaComponents.TextArea {
-            id: inputTextField
-            placeholderText: "Enter text to translate"
-            readOnly: false
-            wrapMode: TextEdit.Wrap
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-        }
-
-        // Drop-down to select the translation engine
-        PlasmaComponents.ComboBox {
-            id: engineComboBox
-            Layout.fillWidth: true
-            model: ["offline", "google", "openai"]
-            currentIndex: 2
-            onCurrentIndexChanged: {
-                root.translationEngine = model[currentIndex]
-            }
-        }
-
-        RowLayout {
-            spacing: 10
-            PlasmaComponents.Button {
-                id: translateButton
-                text: "Translate"
-                Layout.fillWidth: true
-                onClicked: translateText(inputTextField.text)
-            }
-
-            PlasmaComponents.Button {
-                id: newTopicButton
-                text: "+"
-                visible: root.translationEngine === "openai"
-                Layout.preferredWidth: 40
-                PlasmaComponents.ToolTip {
-                    text: "Start a new topic. The previously translated text is part of the AI conversation until a new topic is started, this is to help translation accuracy by keeping the AI aware of context."
-                }
-                onClicked: {
-                    root.openaiChatHistory = [];
-                    outputTextArea.text = "New topic started. Conversation cleared.";
-                }
-            }
-        }
-
-        // Read-only text area to display the translated text
-        PlasmaComponents.TextArea {
-            id: outputTextArea
-            placeholderText: "Translation appears here..."
-            readOnly: true
-            wrapMode: TextEdit.Wrap
-            Layout.fillWidth: true
-            Layout.fillHeight: true
+    onExpandedChanged: {
+        // After the panel result popup is closed, the full representation should
+        // return to its normal desktop interface the next time it is shown.
+        if (!expanded) {
+            root.panelResultMode = false;
         }
     }
 
-    // Function to perform translation based on selected engine
-    function translateText(text) {
-        if (text.trim() === "") {
-            outputTextArea.text = "Please enter text to translate."
+    // Compact representation used in a panel: input and action stay directly
+    // inside the panel instead of being hidden behind an icon.
+    compactRepresentation: Item {
+        id: compactRepresentationItem
+        // Give the panel representation an explicit horizontal footprint.
+        // Without this, Plasma can size the applet from the button alone and
+        // leave the TextField with no visible width.
+        implicitWidth: 360
+        implicitHeight: compactLayout.implicitHeight
+        Layout.minimumWidth: 260
+        Layout.preferredWidth: 360
+        Layout.maximumWidth: 520
+
+        RowLayout {
+            id: compactLayout
+            anchors.fill: parent
+            spacing: 4
+
+            PlasmaComponents.TextField {
+                id: panelInputField
+                Layout.fillWidth: true
+                Layout.minimumWidth: 200
+                Layout.preferredWidth: 260
+                placeholderText: "Enter text to translate"
+                enabled: !root.translationInProgress
+
+                onAccepted: root.translateFromPanel(text)
+            }
+
+            PlasmaComponents.Button {
+                text: root.translationInProgress ? "…" : "Translate"
+                enabled: !root.translationInProgress
+                onClicked: root.translateFromPanel(panelInputField.text)
+            }
+        }
+    }
+
+    // The popup/full representation uses a loader so a panel translation can
+    // show only its result, while the desktop keeps the complete work interface.
+    fullRepresentation: Loader {
+        id: fullRepresentationLoader
+        Layout.minimumWidth: root.panelResultMode ? 360 : 300
+        Layout.minimumHeight: root.panelResultMode ? 180 : 400
+        Layout.preferredWidth: root.panelResultMode ? 360 : 300
+        Layout.preferredHeight: root.panelResultMode ? 180 : 400
+        sourceComponent: root.panelResultMode
+            ? panelResultComponent
+            : desktopRepresentationComponent
+    }
+
+    Component {
+        id: desktopRepresentationComponent
+
+        Item {
+            implicitWidth: 300
+            implicitHeight: 400
+
+            ColumnLayout {
+                anchors.fill: parent
+                spacing: 10
+
+                RowLayout {
+                    spacing: 10
+
+                    PlasmaComponents.ComboBox {
+                        id: fromLangCombo
+                        Layout.fillWidth: true
+                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian"]
+                        currentIndex: model.indexOf(root.fromLang)
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0 && root.fromLang !== model[currentIndex]) {
+                                root.fromLang = model[currentIndex]
+                            }
+                        }
+                    }
+
+                    PlasmaComponents.Button {
+                        text: "⇄"
+                        onClicked: {
+                            var temp = root.fromLang;
+                            root.fromLang = root.toLang;
+                            root.toLang = temp;
+                            fromLangCombo.currentIndex = fromLangCombo.model.indexOf(root.fromLang)
+                            toLangCombo.currentIndex = toLangCombo.model.indexOf(root.toLang)
+                        }
+                    }
+
+                    PlasmaComponents.ComboBox {
+                        id: toLangCombo
+                        Layout.fillWidth: true
+                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian"]
+                        currentIndex: model.indexOf(root.toLang)
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0 && root.toLang !== model[currentIndex]) {
+                                root.toLang = model[currentIndex]
+                            }
+                        }
+                    }
+                }
+
+                PlasmaComponents.TextArea {
+                    id: inputTextField
+                    placeholderText: "Enter text to translate"
+                    readOnly: false
+                    wrapMode: TextEdit.Wrap
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
+
+                PlasmaComponents.ComboBox {
+                    id: engineComboBox
+                    Layout.fillWidth: true
+                    model: ["offline", "google", "ai"]
+                    currentIndex: model.indexOf(root.translationEngine)
+                    onCurrentIndexChanged: {
+                        if (currentIndex >= 0 && root.translationEngine !== model[currentIndex]) {
+                            root.translationEngine = model[currentIndex]
+                        }
+                    }
+                }
+
+                RowLayout {
+                    spacing: 10
+
+                    PlasmaComponents.Button {
+                        id: translateButton
+                        text: root.translationInProgress ? "Translating…" : "Translate"
+                        enabled: !root.translationInProgress
+                        Layout.fillWidth: true
+                        onClicked: root.translateText(inputTextField.text, function(result) {
+                            root.translationOutput = result;
+                        })
+                    }
+
+                    PlasmaComponents.Button {
+                        id: newTopicButton
+                        text: "+"
+                        visible: root.translationEngine === "ai"
+                        enabled: !root.translationInProgress
+                        Layout.preferredWidth: 40
+
+                        PlasmaComponents.ToolTip {
+                            text: "Start a new topic. The previously translated text is part of the AI conversation until a new topic is started, this is to help translation accuracy by keeping the AI aware of context."
+                        }
+
+                        onClicked: {
+                            root.aiChatHistory = [];
+                            root.activeAiProvider = "";
+                            root.translationOutput = "New topic started. Conversation cleared.";
+                        }
+                    }
+                }
+
+                PlasmaComponents.TextArea {
+                    id: outputTextArea
+                    text: root.translationOutput
+                    placeholderText: "Translation appears here..."
+                    readOnly: true
+                    wrapMode: TextEdit.Wrap
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
+            }
+        }
+    }
+
+    Component {
+        id: panelResultComponent
+
+        Item {
+            implicitWidth: 360
+            implicitHeight: 180
+
+            PlasmaComponents.TextArea {
+                anchors.fill: parent
+                text: root.panelResultText
+                placeholderText: "Translation appears here..."
+                readOnly: true
+                wrapMode: TextEdit.Wrap
+            }
+        }
+    }
+
+    function translateFromPanel(text) {
+        root.translateText(text, function(result) {
+            root.panelResultText = result;
+            root.panelResultMode = true;
+            root.expanded = true;
+        });
+    }
+
+    function completeTranslation(callback, result) {
+        root.translationInProgress = false;
+        callback(result);
+    }
+
+    // Perform translation using the selected engine. The caller supplies the
+    // destination for the result, allowing desktop and panel UIs to share this
+    // asynchronous implementation.
+    function translateText(text, callback) {
+        if (root.translationInProgress) {
             return;
         }
+
+        if (text.trim() === "") {
+            callback("Please enter text to translate.");
+            return;
+        }
+
+        root.translationInProgress = true;
+
         if (root.translationEngine === "offline") {
-            // Offline/dummy translation logic: for example, reverse the text.
-            outputTextArea.text = text.split("").reverse().join("");
-        } else if (root.translationEngine === "google") {
-            // Google Translate API call
-            var apiKey = Plasmoid.configuration.googleApiKey;
-            if (!apiKey) {
-                outputTextArea.text = "Google API key not set in configuration."
+            // Offline/dummy translation logic: reverse the text.
+            root.completeTranslation(callback, text.split("").reverse().join(""));
+            return;
+        }
+
+        if (root.translationEngine === "google") {
+            var googleApiKey = Plasmoid.configuration.googleApiKey;
+            if (!googleApiKey) {
+                root.completeTranslation(callback, "Google API key not set in configuration.");
                 return;
             }
-            // Build the URL and parameters (this is a simplified example)
-            var url = "https://translation.googleapis.com/language/translate/v2?key=" + apiKey;
-            var params = {
+
+            var googleUrl = "https://translation.googleapis.com/language/translate/v2?key=" + googleApiKey;
+            var googleParams = {
                 q: text,
                 source: root.fromLang,
                 target: root.toLang,
                 format: "text"
             };
 
-            var xhr = new XMLHttpRequest();
-            xhr.open("POST", url);
-            xhr.setRequestHeader("Content-Type", "application/json");
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === XMLHttpRequest.DONE) {
-                    if (xhr.status === 200) {
-                        var response = JSON.parse(xhr.responseText);
+            var googleXhr = new XMLHttpRequest();
+            googleXhr.open("POST", googleUrl);
+            googleXhr.setRequestHeader("Content-Type", "application/json");
+            googleXhr.onreadystatechange = function() {
+                if (googleXhr.readyState !== XMLHttpRequest.DONE) {
+                    return;
+                }
+
+                var result = "Translation error: " + googleXhr.status;
+                if (googleXhr.status === 200) {
+                    try {
+                        var response = JSON.parse(googleXhr.responseText);
                         if (response.data && response.data.translations &&
                             response.data.translations.length > 0) {
-                            outputTextArea.text = response.data.translations[0].translatedText;
+                            result = response.data.translations[0].translatedText;
                         } else {
-                            outputTextArea.text = "Translation error: unexpected response.";
+                            result = "Translation error: unexpected response.";
                         }
-                    } else {
-                        outputTextArea.text = "Translation error: " + xhr.status;
+                    } catch (error) {
+                        result = "Translation error: invalid response.";
                     }
                 }
+
+                root.completeTranslation(callback, result);
+            };
+            googleXhr.onerror = function() {
+                root.completeTranslation(callback, "Translation error: network failure.");
+            };
+            googleXhr.send(JSON.stringify(googleParams));
+            return;
+        }
+
+        if (root.translationEngine === "ai") {
+            root.translateWithAiProvider(text, callback);
+        }
+    }
+
+    function aiProviderDetails(provider) {
+        switch (provider) {
+        case "openai":
+            return { url: "https://api.openai.com/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "lmstudio":
+            return { url: "http://localhost:1234/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: false, defaultModel: "" };
+        case "ollama":
+            return { url: "http://localhost:11434/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: false, defaultModel: "" };
+        case "localai":
+            return { url: "http://localhost:8080/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: false, defaultModel: "" };
+        case "llamacpp":
+            return { url: "http://localhost:8080/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: false, defaultModel: "" };
+        case "vllm":
+            return { url: "http://localhost:8000/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: false, defaultModel: "" };
+        case "gemini":
+            return { url: "https://generativelanguage.googleapis.com/v1beta/models/", format: "gemini", auth: "google", requiresKey: true, defaultModel: "gemini-3.8-flash" };
+        case "anthropic":
+            return { url: "https://api.anthropic.com/v1/messages", format: "anthropic", auth: "anthropic", requiresKey: true, defaultModel: "" };
+        case "groq":
+            return { url: "https://api.groq.com/openai/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "mistral":
+            return { url: "https://api.mistral.ai/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "mistral-small-latest" };
+        case "deepseek":
+            return { url: "https://api.deepseek.com/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "openrouter":
+            return { url: "https://openrouter.ai/api/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "together":
+            return { url: "https://api.together.ai/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "fireworks":
+            return { url: "https://api.fireworks.ai/inference/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "perplexity":
+            return { url: "https://api.perplexity.ai/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "xai":
+            return { url: "https://api.x.ai/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "cerebras":
+            return { url: "https://api.cerebras.ai/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "deepinfra":
+            return { url: "https://api.deepinfra.com/v1/openai/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "huggingface":
+            return { url: "https://router.huggingface.co/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "qwen":
+            return { url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        case "sambanova":
+            return { url: "https://api.sambanova.ai/v1/chat/completions", format: "openai", auth: "bearer", requiresKey: true, defaultModel: "" };
+        default:
+            return null;
+        }
+    }
+
+    function failAiRequest(callback, result) {
+        if (root.aiChatHistory.length > 0 &&
+            root.aiChatHistory[root.aiChatHistory.length - 1].role === "user") {
+            root.aiChatHistory.pop();
+        }
+        root.completeTranslation(callback, result);
+    }
+
+    function translateWithAiProvider(text, callback) {
+        var provider = Plasmoid.configuration.aiProvider || "openai";
+        var details = root.aiProviderDetails(provider);
+        if (!details) {
+            root.completeTranslation(callback, "Unknown AI provider selected in configuration.");
+            return;
+        }
+
+        var apiKey = Plasmoid.configuration.openaiApiKey || "";
+        if (details.requiresKey && !apiKey) {
+            root.completeTranslation(callback, "API key not set for the selected AI provider.");
+            return;
+        }
+
+        var model = (Plasmoid.configuration.aiModel || "").trim();
+        if (!model && provider === "openai") {
+            model = Plasmoid.configuration.openaiModel || "gpt-4o-mini";
+        }
+        if (!model) {
+            model = details.defaultModel;
+        }
+        if (!model) {
+            root.completeTranslation(callback, "Set a model identifier for the selected provider in configuration.");
+            return;
+        }
+
+        if (root.activeAiProvider !== provider) {
+            root.aiChatHistory = [];
+            root.activeAiProvider = provider;
+        }
+
+        if (root.aiChatHistory.length === 0) {
+            var systemPrompt = Plasmoid.configuration.systemPrompt
+                .replace("${root.toLang}", root.toLang);
+            root.aiChatHistory.push({ role: "system", content: systemPrompt });
+        }
+        root.aiChatHistory.push({ role: "user", content: text });
+
+        var url = details.url;
+        var payload;
+        if (details.format === "gemini") {
+            url += encodeURIComponent(model) + ":generateContent";
+            var geminiContents = [];
+            for (var i = 1; i < root.aiChatHistory.length; i++) {
+                geminiContents.push({
+                    role: root.aiChatHistory[i].role === "assistant" ? "model" : "user",
+                    parts: [{ text: root.aiChatHistory[i].content }]
+                });
             }
-            xhr.send(JSON.stringify(params));
-        } else if (root.translationEngine === "openai") {
-           // AI (LLM) translation using the OpenAI API with conversation context
-            var apiKey = Plasmoid.configuration.openaiApiKey;
-            if (!apiKey && !Plasmoid.configuration.customURL) {
-                outputTextArea.text = "OpenAI API key not set in configuration.";
+            payload = {
+                systemInstruction: { parts: [{ text: root.aiChatHistory[0].content }] },
+                contents: geminiContents,
+                generationConfig: { temperature: 0.3 }
+            };
+        } else if (details.format === "anthropic") {
+            payload = {
+                model: model,
+                max_tokens: 2048,
+                system: root.aiChatHistory[0].content,
+                messages: root.aiChatHistory.slice(1)
+            };
+        } else {
+            payload = {
+                model: model,
+                messages: root.aiChatHistory
+            };
+        }
+
+        var xhr = new XMLHttpRequest();
+        var finished = false;
+        xhr.open("POST", url);
+        xhr.setRequestHeader("Content-Type", "application/json");
+        if (apiKey && details.requiresKey) {
+            if (details.auth === "google") {
+                xhr.setRequestHeader("x-goog-api-key", apiKey);
+            } else if (details.auth === "anthropic") {
+                xhr.setRequestHeader("x-api-key", apiKey);
+                xhr.setRequestHeader("anthropic-version", "2023-06-01");
+            } else {
+                xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
+            }
+        }
+
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState !== XMLHttpRequest.DONE || finished) {
                 return;
             }
-            // Use the model from configuration, defaulting to "gpt-4o-mini"
-            var model = Plasmoid.configuration.openaiModel ? Plasmoid.configuration.openaiModel : "gpt-4o-mini";
-            
-            // If conversation history is empty, add the system prompt
-            if (root.openaiChatHistory.length === 0) {
-                var systemPrompt = Plasmoid.configuration.systemPrompt.replace("${root.toLang}", root.toLang);
-                root.openaiChatHistory.push({ role: "system", content: systemPrompt });
-            }
-            
-            // Add the user's message to the conversation history.
-            root.openaiChatHistory.push({ role: "user", content: text });
-            
-            var url = Plasmoid.configuration.customURL ? Plasmoid.configuration.customURL : "https://api.openai.com/v1/chat/completions";
-            var payload = {
-                model: model,
-                messages: root.openaiChatHistory,
-                temperature: 0.3
-            };
+            finished = true;
 
-            var xhr = new XMLHttpRequest();
-            xhr.open("POST", url);
-            xhr.setRequestHeader("Content-Type", "application/json");
-            xhr.setRequestHeader("Authorization", "Bearer " + apiKey);
-            xhr.onreadystatechange = function() {
-                if (xhr.readyState === XMLHttpRequest.DONE) {
-                    if (xhr.status === 200) {
-                        var response = JSON.parse(xhr.responseText);
-                        if (response.choices && response.choices.length > 0) {
-                            // Add the assistant's reply to the history.
-                            var assistantMessage = { role: "assistant", content: response.choices[0].message.content.trim() };
-                            root.openaiChatHistory.push(assistantMessage);
-                            outputTextArea.text = assistantMessage.content;
-                        } else {
-                            outputTextArea.text = "Translation error: unexpected response.";
+            if (xhr.status < 200 || xhr.status >= 300) {
+                root.failAiRequest(callback, "Translation error: " + xhr.status);
+                return;
+            }
+
+            try {
+                var response = JSON.parse(xhr.responseText);
+                var translatedText = "";
+                if (details.format === "gemini") {
+                    var parts = response.candidates && response.candidates.length > 0
+                        ? response.candidates[0].content.parts
+                        : [];
+                    for (var partIndex = 0; partIndex < parts.length; partIndex++) {
+                        if (parts[partIndex].text) {
+                            translatedText += parts[partIndex].text;
                         }
-                    } else {
-                        outputTextArea.text = "Translation error: " + xhr.status;
+                    }
+                } else if (details.format === "anthropic") {
+                    var blocks = response.content || [];
+                    for (var blockIndex = 0; blockIndex < blocks.length; blockIndex++) {
+                        if (blocks[blockIndex].type === "text") {
+                            translatedText += blocks[blockIndex].text;
+                        }
+                    }
+                } else if (response.choices && response.choices.length > 0 &&
+                           response.choices[0].message) {
+                    var content = response.choices[0].message.content;
+                    if (typeof content === "string") {
+                        translatedText = content;
+                    } else if (content instanceof Array) {
+                        for (var contentIndex = 0; contentIndex < content.length; contentIndex++) {
+                            if (content[contentIndex].text) {
+                                translatedText += content[contentIndex].text;
+                            }
+                        }
                     }
                 }
+
+                translatedText = translatedText.trim();
+                if (!translatedText) {
+                    root.failAiRequest(callback, "Translation error: unexpected response.");
+                    return;
+                }
+
+                root.aiChatHistory.push({ role: "assistant", content: translatedText });
+                root.completeTranslation(callback, translatedText);
+            } catch (error) {
+                root.failAiRequest(callback, "Translation error: invalid response.");
             }
-            xhr.send(JSON.stringify(payload));
-        }
+        };
+        xhr.onerror = function() {
+            if (finished) {
+                return;
+            }
+            finished = true;
+            root.failAiRequest(callback, "Translation error: network failure.");
+        };
+        xhr.send(JSON.stringify(payload));
     }
 }

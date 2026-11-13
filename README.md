@@ -2,8 +2,10 @@
 
 ## Features:
 
-- Local LLM translation
-- OpenAI translation (using API Key)
+- AI translation via OpenAI, Gemini, Claude, Groq, Mistral, DeepSeek, OpenRouter,
+  Together AI, Fireworks AI, Perplexity, xAI, Cerebras, DeepInfra, Hugging Face,
+  Qwen, and SambaNova
+- Local LLM translation via LM Studio, Ollama, LocalAI, llama.cpp, or vLLM
 - Google Translate (using google API)
 - Local Software Translation (TODO)
 
