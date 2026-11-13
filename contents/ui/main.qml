@@ -9,15 +9,15 @@ import org.kde.plasma.components as PlasmaComponents
 PlasmoidItem {
     id: root
 
-    // Prefer the full interface on the desktop. In a panel, Plasma switches to
-    // compactRepresentation when the full representation does not fit.
+    //Prefira a interface completa no desktop. Em um painel, o Plasma muda para
+    //compactRepresentation quando a representação completa não cabe.
     preferredRepresentation: Plasmoid.formFactor === PlasmaCore.Types.Planar
         ? fullRepresentation
         : null
     switchWidth: 300
     switchHeight: 400
 
-    // Store selected languages and translation engine.
+    //Armazena os idiomas selecionados e o mecanismo de tradução.
     property string fromLang: "English"
     property string toLang: "Japanese"
     property string translationEngine: "ai"  // "offline", "google", or "ai"
@@ -236,9 +236,9 @@ PlasmoidItem {
         callback(result);
     }
 
-    // Perform translation using the selected engine. The caller supplies the
-    // destination for the result, allowing desktop and panel UIs to share this
-    // asynchronous implementation.
+    // Execute a tradução usando o mecanismo selecionado. O chamador fornece o
+    //destino para o resultado, permitindo que UIs de desktop e painel compartilhem isso
+    //implementação assíncrona.
     function translateText(text, callback) {
         if (root.translationInProgress) {
             return;

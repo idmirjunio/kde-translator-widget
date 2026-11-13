@@ -59,7 +59,7 @@ Item {
             Kirigami.FormData.label: i18n("AI Provider API Key")
             visible: ["lmstudio", "ollama", "localai", "llamacpp", "vllm"].indexOf(aiProviderCombo.currentValue) < 0
             echoMode: TextInput.Password
-            placeholderText: i18n("Enter the API key for the selected provider")
+            placeholderText: i18n("API key")
         }
 
         QQC2.TextField {
@@ -73,13 +73,13 @@ Item {
                         ? i18n("Enter the model identifier served locally")
                         : ["openai", "gemini", "mistral"].indexOf(aiProviderCombo.currentValue) >= 0
                             ? i18n("Leave blank to use the provider default, or enter a model identifier")
-                            : i18n("Enter a model identifier from the selected provider")
+                            : i18n("Ex: qwen/qwen3.5-2b")
         }
 
         QQC2.TextField {
             id: systemPromptField
             Kirigami.FormData.label: i18n("System Prompt")
-            placeholderText: i18n("Enter the default System Prompt")
+            placeholderText: i18n("Ex: Traduza o texto para o idioma X")
         }
     }
 }
