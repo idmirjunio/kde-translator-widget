@@ -154,7 +154,7 @@ PlasmoidItem {
                     PlasmaComponents.ComboBox {
                         id: fromLangCombo
                         Layout.fillWidth: true
-                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian"]
+                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian", "Portuguese (Brazil)"]
                         currentIndex: model.indexOf(root.fromLang)
                         onCurrentIndexChanged: {
                             if (currentIndex >= 0 && root.fromLang !== model[currentIndex]) {
@@ -177,7 +177,7 @@ PlasmoidItem {
                     PlasmaComponents.ComboBox {
                         id: toLangCombo
                         Layout.fillWidth: true
-                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian"]
+                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian", "Portuguese (Brazil)"]
                         currentIndex: model.indexOf(root.toLang)
                         onCurrentIndexChanged: {
                             if (currentIndex >= 0 && root.toLang !== model[currentIndex]) {
@@ -314,8 +314,8 @@ PlasmoidItem {
             var googleUrl = "https://translation.googleapis.com/language/translate/v2?key=" + googleApiKey;
             var googleParams = {
                 q: text,
-                source: root.fromLang,
-                target: root.toLang,
+                source: root.googleLanguageCode(root.fromLang),
+                target: root.googleLanguageCode(root.toLang),
                 format: "text"
             };
 
@@ -354,6 +354,15 @@ PlasmoidItem {
         if (root.translationEngine === "ai") {
             root.translateWithAiProvider(text, callback);
         }
+    }
+
+    function googleLanguageCode(language) {
+        // Google Translate expects language codes rather than the display names
+        // shown in the language selectors.
+        if (language === "Portuguese (Brazil)") {
+            return "pt";
+        }
+        return language;
     }
 
     function aiProviderDetails(provider) {
