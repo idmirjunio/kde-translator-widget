@@ -1,1 +1,5 @@
-/.vscode
+/.vscode/*
+!/.vscode/tasks.json
+!/.vscode/launch.json
+!/.vscode/plasma-debug.sh
+*.sh

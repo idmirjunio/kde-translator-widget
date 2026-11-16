@@ -68,6 +68,7 @@ PlasmoidItem {
         }
 
         onActiveFocusChanged: {
+            debugger;
             if (!activeFocus) {
                 releaseInput();
             }
