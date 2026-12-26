@@ -2,17 +2,17 @@
     "KPlugin": {
         "Authors": [
             {
-                "Email": "y4my4m@protonmail.com",
-                "Name": "y4my4my4m"
+                "Email": "ccsstm@gmail.com",
+                "Name": "idmir"
             }
         ],
         "Category": "Language",
         "Description": "A translation tool",
         "Icon": "language-chooser",
-        "Id": "com.github.y4my4m.kde-translator-widget",
+        "Id": "com.github.idmir.kde-translator-widget",
         "Name": "kde-translator-widget",
         "Version": "1.0.0",
-        "Website": "https://github.com/y4my4my4m/kde-translator-widget"
+        "Website": "https://github.com/idmir/kde-translator-widget"
     },
     "KPackageStructure": "Plasma/Applet",
     "X-Plasma-API-Minimum-Version": "6.0"
