@@ -36,7 +36,10 @@
             "type": "shell",
             "command": "plasmoidviewer -a . -l topedge -f horizontal -s 350x44 -qmljsdebugger=port:3768,block",
             "options": {
-                "cwd": "${workspaceFolder}"
+                "cwd": "${workspaceFolder}",
+                "env": {
+                    "XDG_DATA_DIRS": "${workspaceFolder}/contents:${env:XDG_DATA_DIRS}:/usr/local/share:/usr/share"
+                }
             }
         },
         {
