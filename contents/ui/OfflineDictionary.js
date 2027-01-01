@@ -28,16 +28,65 @@ var languageCodes = {
 
 var directLanguages = ["en", "es", "de", "fr", "it", "pt"];
 
+function defaultTr(message) {
+    var out = String(message);
+    for (var i = 1; i < arguments.length; i++) {
+        out = out.replace("%" + i, String(arguments[i]));
+    }
+    return out;
+}
+
+function localizedLanguageName(language, trFn) {
+    var tr = typeof trFn === "function" ? trFn : defaultTr;
+    switch (language) {
+    case "English":
+        return tr("English");
+    case "Spanish":
+        return tr("Spanish");
+    case "German":
+        return tr("German");
+    case "French":
+        return tr("French");
+    case "Italian":
+        return tr("Italian");
+    case "Japanese":
+        return tr("Japanese");
+    case "Chinese (Mandarin)":
+        return tr("Chinese (Mandarin)");
+    case "Chinese (Cantonese)":
+        return tr("Chinese (Cantonese)");
+    case "Russian":
+        return tr("Russian");
+    case "Portuguese (Brazil)":
+        return tr("Portuguese (Brazil)");
+    default:
+        return language || "";
+    }
+}
+
+function languageModel(trFn) {
+    var items = [];
+    for (var i = 0; i < supportedLanguages.length; i++) {
+        var lang = supportedLanguages[i];
+        items.push({
+            text: localizedLanguageName(lang, trFn),
+            value: lang
+        });
+    }
+    return items;
+}
+
 function dictionaryUrl(dictionaryName) {
     return "https://dl.fbaipublicfiles.com/arrival/dictionaries/" +
         encodeURIComponent(dictionaryName) + ".0-5000.txt";
 }
 
-function requiredDictionaries(fromLanguage, toLanguage) {
+function requiredDictionaries(fromLanguage, toLanguage, trFn) {
+    var tr = typeof trFn === "function" ? trFn : defaultTr;
     var fromCode = languageCodes[fromLanguage];
     var toCode = languageCodes[toLanguage];
     if (!fromCode || !toCode) {
-        return { ok: false, error: "The selected language is not supported by the offline dictionary." };
+        return { ok: false, error: tr("The selected language is not supported by the offline dictionary.") };
     }
 
     if (fromCode === toCode) {
@@ -62,7 +111,8 @@ function requiredDictionaries(fromLanguage, toLanguage) {
     };
 }
 
-function parseCache(rawJson) {
+function parseCache(rawJson, trFn) {
+    var tr = typeof trFn === "function" ? trFn : defaultTr;
     try {
         var cache = JSON.parse(rawJson || "{}");
         if (!cache || typeof cache !== "object" || cache instanceof Array) {
@@ -72,14 +122,15 @@ function parseCache(rawJson) {
     } catch (error) {
         return {
             ok: false,
-            error: "The saved offline dictionary cache is invalid. Re-download the dictionary."
+            error: tr("The saved offline dictionary cache is invalid. Re-download the dictionary.")
         };
     }
 }
 
-function parseDictionary(text) {
+function parseDictionary(text, trFn) {
+    var tr = typeof trFn === "function" ? trFn : defaultTr;
     if (typeof text !== "string" || text.length === 0) {
-        return { ok: false, error: "The downloaded dictionary is empty or invalid." };
+        return { ok: false, error: tr("The downloaded dictionary is empty or invalid.") };
     }
 
     var entries = Object.create(null);
@@ -105,7 +156,7 @@ function parseDictionary(text) {
     }
 
     if (count === 0) {
-        return { ok: false, error: "The downloaded dictionary contains no usable entries." };
+        return { ok: false, error: tr("The downloaded dictionary contains no usable entries.") };
     }
 
     return { ok: true, entries: entries, count: count, maxTermLength: maxTermLength };
@@ -132,20 +183,21 @@ function listDownloadedDictionaries(rawJson) {
 function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks) {
     var opts = options || {};
     var cbs = callbacks || {};
+    var tr = typeof opts.tr === "function" ? opts.tr : defaultTr;
     var onProgress = cbs.onProgress || function() {};
     var onComplete = cbs.onComplete || function() {};
     var createXhr = opts.createXhr || function() { return new XMLHttpRequest(); };
     var minEntries = typeof opts.minEntries === "number" ? opts.minEntries : 100;
 
-    var forwardPlan = requiredDictionaries(fromLanguage, toLanguage);
+    var forwardPlan = requiredDictionaries(fromLanguage, toLanguage, tr);
     if (!forwardPlan.ok) {
         onComplete({ ok: false, message: forwardPlan.error });
         return;
     }
     if (forwardPlan.fromCode === forwardPlan.toCode) {
         var sameMessage = fromLanguage === toLanguage
-            ? "These languages are identical; no dictionary download is needed."
-            : "The available Chinese dictionary does not distinguish Mandarin from Cantonese.";
+            ? tr("These languages are identical; no dictionary download is needed.")
+            : tr("The available Chinese dictionary does not distinguish Mandarin from Cantonese.");
         onComplete({ ok: false, message: sameMessage });
         return;
     }
@@ -161,19 +213,19 @@ function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks
 
     addNeeded(forwardPlan.names);
     if (opts.bidirectional) {
-        var reversePlan = requiredDictionaries(toLanguage, fromLanguage);
+        var reversePlan = requiredDictionaries(toLanguage, fromLanguage, tr);
         if (reversePlan.ok) {
             addNeeded(reversePlan.names);
         }
     }
 
-    var parsedCache = parseCache(rawCacheJson);
+    var parsedCache = parseCache(rawCacheJson, tr);
     var cache = parsedCache.ok ? parsedCache.cache : {};
 
     var missing = [];
     for (var i = 0; i < neededNames.length; i++) {
         var dictName = neededNames[i];
-        var savedDictionary = parseDictionary(cache[dictName]);
+        var savedDictionary = parseDictionary(cache[dictName], tr);
         if (!savedDictionary.ok) {
             missing.push(dictName);
         }
@@ -185,12 +237,12 @@ function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks
             alreadyDownloaded: true,
             downloadedNames: [],
             cacheJson: JSON.stringify(cache),
-            message: "Dictionary is already downloaded and ready for offline use."
+            message: tr("Dictionary is already downloaded and ready for offline use.")
         });
         return;
     }
 
-    onProgress("Connecting to the dictionary source…");
+    onProgress(tr("Connecting to the dictionary source…"));
     var downloaded = {};
     var downloadedNames = [];
     var dictionaryIndex = 0;
@@ -207,13 +259,13 @@ function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks
                 alreadyDownloaded: false,
                 downloadedNames: downloadedNames,
                 cacheJson: JSON.stringify(cache),
-                message: "Downloaded " + downloadedNames.join(", ") + "."
+                message: tr("Downloaded %1.", downloadedNames.join(", "))
             });
             return;
         }
 
         var currentName = missing[dictionaryIndex++];
-        onProgress("Downloading " + currentName + " (" + dictionaryIndex + "/" + missing.length + ")…");
+        onProgress(tr("Downloading %1 (%2/%3)…", currentName, dictionaryIndex, missing.length));
         var xhr = createXhr();
         var finished = false;
         xhr.open("GET", dictionaryUrl(currentName));
@@ -225,24 +277,24 @@ function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks
             if (xhr.status < 200 || xhr.status >= 300) {
                 onComplete({
                     ok: false,
-                    message: "Dictionary download failed for " + currentName + " (HTTP " + xhr.status + "). Check the connection and try again."
+                    message: tr("Dictionary download failed for %1 (HTTP %2). Check the connection and try again.", currentName, xhr.status)
                 });
                 return;
             }
 
-            var parsedDictionary = parseDictionary(xhr.responseText);
+            var parsedDictionary = parseDictionary(xhr.responseText, tr);
             if (!parsedDictionary.ok) {
                 onComplete({ ok: false, message: parsedDictionary.error });
                 return;
             }
             if (parsedDictionary.count < minEntries) {
-                onComplete({ ok: false, message: "The downloaded file did not contain a complete dictionary." });
+                onComplete({ ok: false, message: tr("The downloaded file did not contain a complete dictionary.") });
                 return;
             }
 
             downloaded[currentName] = xhr.responseText;
             downloadedNames.push(currentName);
-            onProgress("Downloaded " + currentName + ".");
+            onProgress(tr("Downloaded %1.", currentName));
             downloadNext();
         };
         xhr.onerror = function() {
@@ -250,7 +302,7 @@ function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks
                 finished = true;
                 onComplete({
                     ok: false,
-                    message: "Dictionary download failed because of a network error."
+                    message: tr("Dictionary download failed because of a network error.")
                 });
             }
         };
@@ -260,8 +312,9 @@ function downloadPair(fromLanguage, toLanguage, rawCacheJson, options, callbacks
     downloadNext();
 }
 
-function translate(text, fromLanguage, toLanguage, cachedDictionaries) {
-    var plan = requiredDictionaries(fromLanguage, toLanguage);
+function translate(text, fromLanguage, toLanguage, cachedDictionaries, trFn) {
+    var tr = typeof trFn === "function" ? trFn : defaultTr;
+    var plan = requiredDictionaries(fromLanguage, toLanguage, tr);
     if (!plan.ok) {
         return plan;
     }
@@ -271,7 +324,7 @@ function translate(text, fromLanguage, toLanguage, cachedDictionaries) {
     if (plan.fromCode === plan.toCode) {
         return {
             ok: false,
-            error: "The downloaded Chinese dictionary does not distinguish Mandarin from Cantonese."
+            error: tr("The downloaded Chinese dictionary does not distinguish Mandarin from Cantonese.")
         };
     }
 
@@ -281,15 +334,15 @@ function translate(text, fromLanguage, toLanguage, cachedDictionaries) {
         if (!cachedDictionaries || typeof cachedDictionaries[name] !== "string") {
             return {
                 ok: false,
-                error: "The offline dictionary is not downloaded. Connect to the internet and download the dictionary for this language pair first."
+                error: tr("The offline dictionary is not downloaded. Connect to the internet and download the dictionary for this language pair first.")
             };
         }
 
-        parsed[name] = parseDictionary(cachedDictionaries[name]);
+        parsed[name] = parseDictionary(cachedDictionaries[name], tr);
         if (!parsed[name].ok) {
             return {
                 ok: false,
-                error: "The saved offline dictionary is invalid. Download it again while connected to the internet."
+                error: tr("The saved offline dictionary is invalid. Download it again while connected to the internet.")
             };
         }
     }

@@ -42,6 +42,29 @@ PlasmoidItem {
     property bool offlineDownloadInProgress: false
     property string offlineDictionaryStatus: ""
     property bool recentlyCopied: false
+    readonly property var localizedLanguages: OfflineDictionary.languageModel(root.tr)
+
+    function tr(text, a1, a2, a3) {
+        // i18n() é injetada em tempo de execução pelo Plasma (KLocalizedContext)
+        // qmllint disable unqualified
+        if (a1 === undefined) return i18n(text);
+        if (a2 === undefined) return i18n(text, a1);
+        if (a3 === undefined) return i18n(text, a1, a2);
+        return i18n(text, a1, a2, a3);
+        // qmllint enable unqualified
+    }
+
+    function findValueIndex(modelList, targetValue) {
+        if (!modelList) {
+            return 0;
+        }
+        for (var i = 0; i < modelList.length; i++) {
+            if (modelList[i].value === targetValue) {
+                return i;
+            }
+        }
+        return 0;
+    }
 
     KQuickControlsAddons.Clipboard {
         id: clipboard
@@ -136,7 +159,7 @@ PlasmoidItem {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 160
                 Layout.preferredWidth: 240
-                placeholderText: "Enter text to translate"
+                placeholderText: root.tr("Enter text to translate")
                 enabled: !root.translationInProgress
                 activeFocusOnTab: true
 
@@ -157,12 +180,16 @@ PlasmoidItem {
                 onClicked: root.swapLanguages()
 
                 PlasmaComponents.ToolTip {
-                    text: "Swap languages (" + root.fromLang + " → " + root.toLang + ")"
+                    text: root.tr(
+                        "Swap languages (%1 → %2)",
+                        OfflineDictionary.localizedLanguageName(root.fromLang, root.tr),
+                        OfflineDictionary.localizedLanguageName(root.toLang, root.tr)
+                    )
                 }
             }
 
             PlasmaComponents.Button {
-                text: root.translationInProgress ? "…" : "Translate"
+                text: root.translationInProgress ? "…" : root.tr("Translate")
                 enabled: !root.translationInProgress
                 onClicked: root.translateFromPanel(panelInputField.text, function() {
                     panelInputField.text = "";
@@ -194,20 +221,20 @@ PlasmoidItem {
             Connections {
                 target: root
                 function onFromLangChanged() {
-                    var idx = fromLangCombo.model.indexOf(root.fromLang);
-                    if (idx >= 0 && fromLangCombo.currentIndex !== idx) {
+                    var idx = root.findValueIndex(fromLangCombo.model, root.fromLang);
+                    if (fromLangCombo.currentIndex !== idx) {
                         fromLangCombo.currentIndex = idx;
                     }
                 }
                 function onToLangChanged() {
-                    var idx = toLangCombo.model.indexOf(root.toLang);
-                    if (idx >= 0 && toLangCombo.currentIndex !== idx) {
+                    var idx = root.findValueIndex(toLangCombo.model, root.toLang);
+                    if (toLangCombo.currentIndex !== idx) {
                         toLangCombo.currentIndex = idx;
                     }
                 }
                 function onTranslationEngineChanged() {
-                    var idx = engineComboBox.model.indexOf(root.translationEngine);
-                    if (idx >= 0 && engineComboBox.currentIndex !== idx) {
+                    var idx = root.findValueIndex(engineComboBox.model, root.translationEngine);
+                    if (engineComboBox.currentIndex !== idx) {
                         engineComboBox.currentIndex = idx;
                     }
                 }
@@ -223,11 +250,13 @@ PlasmoidItem {
                     PlasmaComponents.ComboBox {
                         id: fromLangCombo
                         Layout.fillWidth: true
-                        model: OfflineDictionary.supportedLanguages
-                        currentIndex: Math.max(0, model.indexOf(root.fromLang))
+                        textRole: "text"
+                        valueRole: "value"
+                        model: root.localizedLanguages
+                        currentIndex: root.findValueIndex(model, root.fromLang)
                         onActivated: function(index) {
-                            if (index >= 0 && root.fromLang !== model[index]) {
-                                Plasmoid.configuration.fromLang = model[index];
+                            if (index >= 0 && root.fromLang !== model[index].value) {
+                                Plasmoid.configuration.fromLang = model[index].value;
                             }
                         }
                     }
@@ -235,16 +264,26 @@ PlasmoidItem {
                     PlasmaComponents.Button {
                         text: "⇄"
                         onClicked: root.swapLanguages()
+
+                        PlasmaComponents.ToolTip {
+                            text: root.tr(
+                                "Swap languages (%1 → %2)",
+                                OfflineDictionary.localizedLanguageName(root.fromLang, root.tr),
+                                OfflineDictionary.localizedLanguageName(root.toLang, root.tr)
+                            )
+                        }
                     }
 
                     PlasmaComponents.ComboBox {
                         id: toLangCombo
                         Layout.fillWidth: true
-                        model: OfflineDictionary.supportedLanguages
-                        currentIndex: Math.max(0, model.indexOf(root.toLang))
+                        textRole: "text"
+                        valueRole: "value"
+                        model: root.localizedLanguages
+                        currentIndex: root.findValueIndex(model, root.toLang)
                         onActivated: function(index) {
-                            if (index >= 0 && root.toLang !== model[index]) {
-                                Plasmoid.configuration.toLang = model[index];
+                            if (index >= 0 && root.toLang !== model[index].value) {
+                                Plasmoid.configuration.toLang = model[index].value;
                             }
                         }
                     }
@@ -252,7 +291,7 @@ PlasmoidItem {
 
                 PlasmaComponents.TextArea {
                     id: inputTextField
-                    placeholderText: "Enter text to translate"
+                    placeholderText: root.tr("Enter text to translate")
                     readOnly: false
                     wrapMode: TextEdit.Wrap
                     Layout.fillWidth: true
@@ -262,17 +301,25 @@ PlasmoidItem {
                 PlasmaComponents.ComboBox {
                     id: engineComboBox
                     Layout.fillWidth: true
-                    model: ["offline", "google", "mymemory", "deepl", "ai"]
-                    currentIndex: Math.max(0, model.indexOf(root.translationEngine))
+                    textRole: "text"
+                    valueRole: "value"
+                    model: [
+                        { text: root.tr("Offline Dictionary"), value: "offline" },
+                        { text: root.tr("Google Translate"), value: "google" },
+                        { text: root.tr("MyMemory"), value: "mymemory" },
+                        { text: root.tr("DeepL"), value: "deepl" },
+                        { text: root.tr("AI"), value: "ai" }
+                    ]
+                    currentIndex: root.findValueIndex(model, root.translationEngine)
                     onActivated: function(index) {
-                        if (index >= 0 && root.translationEngine !== model[index]) {
-                            Plasmoid.configuration.translationEngine = model[index];
+                        if (index >= 0 && root.translationEngine !== model[index].value) {
+                            Plasmoid.configuration.translationEngine = model[index].value;
                         }
                     }
                 }
 
                 PlasmaComponents.Button {
-                    text: root.offlineDownloadInProgress ? "Downloading dictionary…" : "Download dictionary"
+                    text: root.offlineDownloadInProgress ? root.tr("Downloading dictionary…") : root.tr("Download dictionary")
                     visible: root.translationEngine === "offline"
                     enabled: !root.offlineDownloadInProgress && !root.translationInProgress
                     Layout.fillWidth: true
@@ -280,7 +327,7 @@ PlasmoidItem {
                 }
 
                 PlasmaComponents.Label {
-                    text: "Offline mode uses word lookup (MUSE, CC BY-NC 4.0). You can also manage dictionaries in widget settings."
+                    text: root.tr("Offline mode uses word lookup (MUSE, CC BY-NC 4.0). You can also manage dictionaries in widget settings.")
                     visible: root.translationEngine === "offline"
                     wrapMode: Text.WordWrap
                     Layout.fillWidth: true
@@ -298,7 +345,7 @@ PlasmoidItem {
 
                     PlasmaComponents.Button {
                         id: translateButton
-                        text: root.translationInProgress ? "Translating…" : "Translate"
+                        text: root.translationInProgress ? root.tr("Translating…") : root.tr("Translate")
                         enabled: !root.translationInProgress
                         Layout.fillWidth: true
                         onClicked: root.translateText(inputTextField.text, function(result, isSuccess) {
@@ -317,13 +364,13 @@ PlasmoidItem {
                         Layout.preferredWidth: 40
 
                         PlasmaComponents.ToolTip {
-                            text: "Start a new topic. The previously translated text is part of the AI conversation until a new topic is started, this is to help translation accuracy by keeping the AI aware of context."
+                            text: root.tr("Start a new topic. The previously translated text is part of the AI conversation until a new topic is started, this is to help translation accuracy by keeping the AI aware of context.")
                         }
 
                         onClicked: {
                             root.aiChatHistory = [];
                             root.activeAiProvider = "";
-                            root.translationOutput = "New topic started. Conversation cleared.";
+                            root.translationOutput = root.tr("New topic started. Conversation cleared.");
                         }
                     }
                 }
@@ -331,7 +378,7 @@ PlasmoidItem {
                 PlasmaComponents.TextArea {
                     id: outputTextArea
                     text: root.translationOutput
-                    placeholderText: "Translation appears here..."
+                    placeholderText: root.tr("Translation appears here...")
                     readOnly: true
                     wrapMode: TextEdit.Wrap
                     Layout.fillWidth: true
@@ -358,7 +405,7 @@ PlasmoidItem {
 
                     PlasmaComponents.Label {
                         text: root.recentlyCopied
-                            ? "Copied to clipboard"
+                            ? root.tr("Copied to clipboard")
                             : root.shortLanguageCode(root.fromLang) + " → " + root.shortLanguageCode(root.toLang)
                         opacity: 0.75
                         elide: Text.ElideRight
@@ -372,14 +419,14 @@ PlasmoidItem {
                         onClicked: root.copyToClipboard(root.panelResultText)
 
                         PlasmaComponents.ToolTip {
-                            text: root.recentlyCopied ? "Copied!" : "Copy translation"
+                            text: root.recentlyCopied ? root.tr("Copied!") : root.tr("Copy translation")
                         }
                     }
                 }
 
                 PlasmaComponents.TextArea {
                     text: root.panelResultText
-                    placeholderText: "Translation appears here..."
+                    placeholderText: root.tr("Translation appears here...")
                     readOnly: true
                     wrapMode: TextEdit.Wrap
                     Layout.fillWidth: true
@@ -387,7 +434,7 @@ PlasmoidItem {
                 }
 
                 PlasmaComponents.Button {
-                    text: root.offlineDownloadInProgress ? "Downloading dictionary…" : "Download dictionary"
+                    text: root.offlineDownloadInProgress ? root.tr("Downloading dictionary…") : root.tr("Download dictionary")
                     visible: root.translationEngine === "offline"
                     enabled: !root.offlineDownloadInProgress && !root.translationInProgress
                     Layout.fillWidth: true
@@ -459,7 +506,7 @@ PlasmoidItem {
         }
 
         if (text.trim() === "") {
-            callback("Please enter text to translate.");
+            callback(root.tr("Please enter text to translate."));
             return;
         }
 
@@ -478,7 +525,7 @@ PlasmoidItem {
                 root.fromLang,
                 root.toLang,
                 Plasmoid.configuration.googleApiKey,
-                { fallbackToPublic: true },
+                { fallbackToPublic: true, tr: root.tr },
                 function(result, ok) {
                     root.completeTranslation(callback, result, ok);
                 }
@@ -492,7 +539,7 @@ PlasmoidItem {
                 root.fromLang,
                 root.toLang,
                 Plasmoid.configuration.mymemoryEmail,
-                null,
+                { tr: root.tr },
                 function(result, ok) {
                     root.completeTranslation(callback, result, ok);
                 }
@@ -506,7 +553,7 @@ PlasmoidItem {
                 root.fromLang,
                 root.toLang,
                 Plasmoid.configuration.deeplApiKey,
-                null,
+                { tr: root.tr },
                 function(result, ok) {
                     root.completeTranslation(callback, result, ok);
                 }
@@ -520,30 +567,35 @@ PlasmoidItem {
     }
 
     function translateOfflineText(text, callback) {
-        var parsedCache = OfflineDictionary.parseCache(Plasmoid.configuration.offlineDictionaries);
+        var parsedCache = OfflineDictionary.parseCache(Plasmoid.configuration.offlineDictionaries, root.tr);
         if (!parsedCache.ok) {
             root.offlineDictionaryStatus = parsedCache.error;
             root.completeTranslation(callback, parsedCache.error, false);
             return;
         }
 
-        var result = OfflineDictionary.translate(text, root.fromLang, root.toLang, parsedCache.cache);
+        var result = OfflineDictionary.translate(text, root.fromLang, root.toLang, parsedCache.cache, root.tr);
         if (!result.ok) {
             root.offlineDictionaryStatus = result.error;
             root.completeTranslation(callback, result.error, false);
             return;
         }
 
-        var pairLabel = root.fromLang + " → " + root.toLang;
+        var pairLabel = OfflineDictionary.localizedLanguageName(root.fromLang, root.tr) + " → " +
+            OfflineDictionary.localizedLanguageName(root.toLang, root.tr);
         var hasTranslatedMatch = true;
         if (result.totalWords > 0 && result.matchedWords === 0) {
             hasTranslatedMatch = false;
-            root.offlineDictionaryStatus = "No matching words found in the offline dictionary (" + pairLabel + ").";
+            root.offlineDictionaryStatus = root.tr("No matching words found in the offline dictionary (%1).", pairLabel);
         } else if (result.matchedWords < result.totalWords) {
-            root.offlineDictionaryStatus = "Translated " + result.matchedWords + " of " + result.totalWords +
-                " words using the saved offline dictionary (" + pairLabel + ").";
+            root.offlineDictionaryStatus = root.tr(
+                "Translated %1 of %2 words using the saved offline dictionary (%3).",
+                result.matchedWords,
+                result.totalWords,
+                pairLabel
+            );
         } else {
-            root.offlineDictionaryStatus = "Translation completed using the saved offline dictionary (" + pairLabel + ").";
+            root.offlineDictionaryStatus = root.tr("Translation completed using the saved offline dictionary (%1).", pairLabel);
         }
         root.completeTranslation(callback, result.text, hasTranslatedMatch);
     }
@@ -558,7 +610,7 @@ PlasmoidItem {
             root.fromLang,
             root.toLang,
             Plasmoid.configuration.offlineDictionaries,
-            { bidirectional: false },
+            { bidirectional: false, tr: root.tr },
             {
                 onProgress: function(message) {
                     root.offlineDictionaryStatus = message;
@@ -567,7 +619,7 @@ PlasmoidItem {
                     root.offlineDownloadInProgress = false;
                     if (result.ok && !result.alreadyDownloaded) {
                         Plasmoid.configuration.offlineDictionaries = result.cacheJson;
-                        root.offlineDictionaryStatus = result.message + " It is now available offline.";
+                        root.offlineDictionaryStatus = root.tr("%1 It is now available offline.", result.message);
                     } else {
                         root.offlineDictionaryStatus = result.message;
                     }
@@ -637,13 +689,13 @@ PlasmoidItem {
         var provider = Plasmoid.configuration.aiProvider || "openai";
         var details = root.aiProviderDetails(provider);
         if (!details) {
-            root.completeTranslation(callback, "Unknown AI provider selected in configuration.", false);
+            root.completeTranslation(callback, root.tr("Unknown AI provider selected in configuration."), false);
             return;
         }
 
         var apiKey = Plasmoid.configuration.openaiApiKey || "";
         if (details.requiresKey && !apiKey) {
-            root.completeTranslation(callback, "API key not set for the selected AI provider.", false);
+            root.completeTranslation(callback, root.tr("API key not set for the selected AI provider."), false);
             return;
         }
 
@@ -655,7 +707,7 @@ PlasmoidItem {
             model = details.defaultModel;
         }
         if (!model) {
-            root.completeTranslation(callback, "Set a model identifier for the selected provider in configuration.", false);
+            root.completeTranslation(callback, root.tr("Set a model identifier for the selected provider in configuration."), false);
             return;
         }
 
@@ -723,7 +775,7 @@ PlasmoidItem {
             finished = true;
 
             if (xhr.status < 200 || xhr.status >= 300) {
-                root.failAiRequest(callback, "Translation error: " + xhr.status);
+                root.failAiRequest(callback, root.tr("Translation error: %1", xhr.status));
                 return;
             }
 
@@ -762,14 +814,14 @@ PlasmoidItem {
 
                 translatedText = translatedText.trim();
                 if (!translatedText) {
-                    root.failAiRequest(callback, "Translation error: unexpected response.");
+                    root.failAiRequest(callback, root.tr("Translation error: unexpected response."));
                     return;
                 }
 
                 root.aiChatHistory.push({ role: "assistant", content: translatedText });
                 root.completeTranslation(callback, translatedText, true);
             } catch (error) {
-                root.failAiRequest(callback, "Translation error: invalid response.");
+                root.failAiRequest(callback, root.tr("Translation error: invalid response."));
             }
         };
         xhr.onerror = function() {
@@ -777,7 +829,7 @@ PlasmoidItem {
                 return;
             }
             finished = true;
-            root.failAiRequest(callback, "Translation error: network failure.");
+            root.failAiRequest(callback, root.tr("Translation error: network failure."));
         };
         xhr.send(JSON.stringify(payload));
     }

@@ -1,0 +1,389 @@
+# Spanish translations for kde-translator-widget.
+# Copyright (C) 2027 kde-translator-widget
+# This file is distributed under the same license as the kde-translator-widget package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kde-translator-widget 1.0.0\n"
+"Report-Msgid-Bugs-To: ccsstm@gmail.com\n"
+"POT-Creation-Date: 2027-01-01 17:27-0300\n"
+"PO-Revision-Date: 2027-01-01 17:30-0300\n"
+"Last-Translator: idmir <ccsstm@gmail.com>\n"
+"Language-Team: Spanish\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "General"
+msgstr "General"
+
+msgid "Click Apply or OK to save the downloaded dictionary."
+msgstr "Haz clic en Aplicar o Aceptar para guardar el diccionario descargado."
+
+msgid "Offline dictionaries cleared. Click Apply or OK to save."
+msgstr "Diccionarios sin conexión eliminados. Haz clic en Aplicar o Aceptar para guardar."
+
+msgid "Translation"
+msgstr "Traducción"
+
+msgid "Translation Mode"
+msgstr "Modo de traducción"
+
+msgid "AI"
+msgstr "IA"
+
+msgid "Google Translate"
+msgstr "Traductor de Google"
+
+msgid "MyMemory"
+msgstr "MyMemory"
+
+msgid "DeepL"
+msgstr "DeepL"
+
+msgid "Offline Dictionary"
+msgstr "Diccionario sin conexión"
+
+msgid "Source Language"
+msgstr "Idioma de origen"
+
+msgid "Target Language"
+msgstr "Idioma de destino"
+
+msgid "Swap Languages (⇄)"
+msgstr "Intercambiar idiomas (⇄)"
+
+msgid "Clipboard"
+msgstr "Portapapeles"
+
+msgid "Automatically copy translations to clipboard"
+msgstr "Copiar traducciones automáticamente al portapapeles"
+
+msgid "Offline Dictionaries"
+msgstr "Diccionarios sin conexión"
+
+msgid "Selected Pair:"
+msgstr "Par seleccionado:"
+
+msgid "Download both directions (A ↔ B)"
+msgstr "Descargar ambas direcciones (A ↔ B)"
+
+msgid "Downloading dictionary…"
+msgstr "Descargando diccionario…"
+
+msgid "Download dictionary"
+msgstr "Descargar diccionario"
+
+msgid "Clear downloaded"
+msgstr "Borrar descargados"
+
+msgid "Downloaded:"
+msgstr "Descargados:"
+
+msgid "None"
+msgstr "Ninguno"
+
+msgid ""
+"Offline mode performs word-by-word lookup using MUSE 5,000-entry bilingual "
+"dictionaries (CC BY-NC 4.0, non-commercial use). Chinese data does not "
+"distinguish Mandarin from Cantonese."
+msgstr ""
+"El modo sin conexión realiza búsquedas palabra por palabra usando diccionarios "
+"bilingües MUSE de 5.000 entradas (CC BY-NC 4.0, uso no comercial). Los datos "
+"en chino no distinguen entre mandarín y cantonés."
+
+msgid "API & AI Providers"
+msgstr "Proveedores de API e IA"
+
+msgid "Google Translate API Key"
+msgstr "Clave de API de Google Translate"
+
+msgid "Optional — leave blank to use free public endpoint"
+msgstr "Opcional — déjalo vacío para usar el endpoint público gratuito"
+
+msgid "MyMemory Email (Optional)"
+msgstr "Correo de MyMemory (Opcional)"
+
+msgid "Optional — raises free quota from 5,000 to 50,000 chars/day"
+msgstr "Opcional — aumenta la cuota gratuita de 5.000 a 50.000 caracteres/día"
+
+msgid "DeepL API Key"
+msgstr "Clave de API de DeepL"
+
+msgid "Free (:fx) and Pro keys are detected automatically"
+msgstr "Las claves Free (:fx) y Pro se detectan automáticamente"
+
+msgid "AI Provider"
+msgstr "Proveedor de IA"
+
+msgid "AI Provider API Key"
+msgstr "Clave de API del proveedor de IA"
+
+msgid "API key"
+msgstr "Clave de API"
+
+msgid "AI Model"
+msgstr "Modelo de IA"
+
+msgid "Enter the model identifier loaded in LM Studio"
+msgstr "Introduce el identificador del modelo cargado en LM Studio"
+
+msgid "Enter an installed Ollama model, e.g. llama3.2"
+msgstr "Introduce un modelo instalado en Ollama, p. ej. llama3.2"
+
+msgid "Enter the model identifier served locally"
+msgstr "Introduce el identificador del modelo servido localmente"
+
+msgid "Leave blank to use the provider default, or enter a model identifier"
+msgstr "Déjalo vacío para usar el predeterminado del proveedor o introduce un modelo"
+
+msgid "e.g. qwen/qwen3.5-2b"
+msgstr "p. ej. qwen/qwen3.5-2b"
+
+msgid "System Prompt"
+msgstr "Prompt del sistema"
+
+msgid "e.g. Translate the text into language X"
+msgstr "p. ej. Traduce el texto al idioma X"
+
+msgid "Enter text to translate"
+msgstr "Introduce el texto a traducir"
+
+msgid "Swap languages (%1 → %2)"
+msgstr "Intercambiar idiomas (%1 → %2)"
+
+msgid "Translate"
+msgstr "Traducir"
+
+msgid ""
+"Offline mode uses word lookup (MUSE, CC BY-NC 4.0). You can also manage "
+"dictionaries in widget settings."
+msgstr ""
+"El modo sin conexión usa búsqueda palabra por palabra (MUSE, CC BY-NC 4.0). "
+"También puedes gestionar diccionarios en la configuración del widget."
+
+msgid "Translating…"
+msgstr "Traduciendo…"
+
+msgid ""
+"Start a new topic. The previously translated text is part of the AI "
+"conversation until a new topic is started, this is to help translation "
+"accuracy by keeping the AI aware of context."
+msgstr ""
+"Iniciar un nuevo tema. El texto traducido anteriormente forma parte de la "
+"conversación con la IA hasta que se inicie un nuevo tema, ayudando a la "
+"precisión al mantener el contexto."
+
+msgid "New topic started. Conversation cleared."
+msgstr "Nuevo tema iniciado. Conversación borrada."
+
+msgid "Translation appears here..."
+msgstr "La traducción aparecerá aquí..."
+
+msgid "Copied to clipboard"
+msgstr "Copiado al portapapeles"
+
+msgid "Copied!"
+msgstr "¡Copiado!"
+
+msgid "Copy translation"
+msgstr "Copiar traducción"
+
+msgid "Please enter text to translate."
+msgstr "Introduce un texto para traducir."
+
+msgid "No matching words found in the offline dictionary (%1)."
+msgstr "No se encontraron palabras coincidentes en el diccionario sin conexión (%1)."
+
+msgid "Translated %1 of %2 words using the saved offline dictionary (%3)."
+msgstr "Se tradujeron %1 de %2 palabras usando el diccionario sin conexión guardado (%3)."
+
+msgid "Translation completed using the saved offline dictionary (%1)."
+msgstr "Traducción completada usando el diccionario sin conexión guardado (%1)."
+
+msgid "%1 It is now available offline."
+msgstr "%1 Ahora está disponible sin conexión."
+
+msgid "Unknown AI provider selected in configuration."
+msgstr "Proveedor de IA desconocido seleccionado en la configuración."
+
+msgid "API key not set for the selected AI provider."
+msgstr "Clave de API no configurada para el proveedor de IA seleccionado."
+
+msgid "Set a model identifier for the selected provider in configuration."
+msgstr "Define un identificador de modelo en la configuración para el proveedor seleccionado."
+
+msgid "Translation error: %1"
+msgstr "Error de traducción: %1"
+
+msgid "Translation error: unexpected response."
+msgstr "Error de traducción: respuesta inesperada."
+
+msgid "Translation error: invalid response."
+msgstr "Error de traducción: respuesta no válida."
+
+msgid "Translation error: network failure."
+msgstr "Error de traducción: fallo de red."
+
+msgid "English"
+msgstr "Inglés"
+
+msgid "Spanish"
+msgstr "Español"
+
+msgid "German"
+msgstr "Alemán"
+
+msgid "French"
+msgstr "Francés"
+
+msgid "Italian"
+msgstr "Italiano"
+
+msgid "Japanese"
+msgstr "Japonés"
+
+msgid "Chinese (Mandarin)"
+msgstr "Chino (Mandarín)"
+
+msgid "Chinese (Cantonese)"
+msgstr "Chino (Cantonés)"
+
+msgid "Russian"
+msgstr "Ruso"
+
+msgid "Portuguese (Brazil)"
+msgstr "Portugués (Brasil)"
+
+msgid "The selected language is not supported by the offline dictionary."
+msgstr "El idioma seleccionado no es compatible con el diccionario sin conexión."
+
+msgid ""
+"The saved offline dictionary cache is invalid. Re-download the dictionary."
+msgstr ""
+"La caché del diccionario sin conexión guardado no es válida. Vuelve a descargar el diccionario."
+
+msgid "The downloaded dictionary is empty or invalid."
+msgstr "El diccionario descargado está vacío o no es válido."
+
+msgid "The downloaded dictionary contains no usable entries."
+msgstr "El diccionario descargado no contiene entradas utilizables."
+
+msgid "These languages are identical; no dictionary download is needed."
+msgstr "Estos idiomas son idénticos; no es necesario descargar un diccionario."
+
+msgid ""
+"The available Chinese dictionary does not distinguish Mandarin from "
+"Cantonese."
+msgstr ""
+"El diccionario de chino disponible no distingue entre mandarín y cantonés."
+
+msgid "Dictionary is already downloaded and ready for offline use."
+msgstr "El diccionario ya está descargado y listo para uso sin conexión."
+
+msgid "Connecting to the dictionary source…"
+msgstr "Conectando con la fuente de diccionarios…"
+
+msgid "Downloaded %1."
+msgstr "Descargado: %1."
+
+msgid "Downloading %1 (%2/%3)…"
+msgstr "Descargando %1 (%2/%3)…"
+
+msgid ""
+"Dictionary download failed for %1 (HTTP %2). Check the connection and try "
+"again."
+msgstr ""
+"Error al descargar el diccionario %1 (HTTP %2). Comprueba la conexión e inténtalo de nuevo."
+
+msgid "The downloaded file did not contain a complete dictionary."
+msgstr "El archivo descargado no contenía un diccionario completo."
+
+msgid "Dictionary download failed because of a network error."
+msgstr "Error al descargar el diccionario debido a un fallo de red."
+
+msgid ""
+"The downloaded Chinese dictionary does not distinguish Mandarin from "
+"Cantonese."
+msgstr ""
+"El diccionario de chino descargado no distingue entre mandarín y cantonés."
+
+msgid ""
+"The offline dictionary is not downloaded. Connect to the internet and "
+"download the dictionary for this language pair first."
+msgstr ""
+"El diccionario sin conexión no está descargado. Conéctate a internet y descarga primero el diccionario para este par de idiomas."
+
+msgid ""
+"The saved offline dictionary is invalid. Download it again while connected "
+"to the internet."
+msgstr ""
+"El diccionario sin conexión guardado no es válido. Descárgalo de nuevo con conexión a internet."
+
+msgid ""
+"Google public endpoint blocked automated requests. Try MyMemory, DeepL, AI, "
+"or configure a Google API key."
+msgstr ""
+"El endpoint público de Google bloqueó las solicitudes automatizadas. Prueba MyMemory, DeepL, IA o configura una clave de API de Google."
+
+msgid ""
+"Google Translate rate limit exceeded. Try again shortly or configure an API "
+"key."
+msgstr ""
+"Se superó el límite de solicitudes de Google Translate. Inténtalo pronto o configura una clave de API."
+
+msgid ""
+"MyMemory daily quota exceeded. Add an optional email in settings or try "
+"again tomorrow."
+msgstr ""
+"Se superó la cuota diaria de MyMemory. Añade un correo opcional en la configuración o inténtalo mañana."
+
+msgid "MyMemory translation error: HTTP %1"
+msgstr "Error de traducción de MyMemory: HTTP %1"
+
+msgid "MyMemory daily quota exceeded."
+msgstr "Se superó la cuota diaria de MyMemory."
+
+msgid "unexpected response."
+msgstr "respuesta inesperada."
+
+msgid "MyMemory error (%1): %2"
+msgstr "Error de MyMemory (%1): %2"
+
+msgid "MyMemory translation error: unexpected response."
+msgstr "Error de traducción de MyMemory: respuesta inesperada."
+
+msgid "MyMemory translation error: invalid response."
+msgstr "Error de traducción de MyMemory: respuesta no válida."
+
+msgid "MyMemory translation error: network failure."
+msgstr "Error de traducción de MyMemory: fallo de red."
+
+msgid "DeepL API key not set in configuration."
+msgstr "Clave de API de DeepL no configurada."
+
+msgid "The selected language is not supported by DeepL."
+msgstr "El idioma seleccionado no es compatible con DeepL."
+
+msgid "DeepL translation error: unexpected response."
+msgstr "Error de traducción de DeepL: respuesta inesperada."
+
+msgid "DeepL translation error: invalid response."
+msgstr "Error de traducción de DeepL: respuesta no válida."
+
+msgid "DeepL authentication failed (HTTP 403). Check your API key."
+msgstr "Error de autenticación de DeepL (HTTP 403). Comprueba tu clave de API."
+
+msgid "DeepL character quota exceeded (HTTP 456)."
+msgstr "Cuota de caracteres de DeepL superada (HTTP 456)."
+
+msgid "DeepL rate limit exceeded (HTTP 429). Try again shortly."
+msgstr "Límite de solicitudes de DeepL superado (HTTP 429). Inténtalo pronto."
+
+msgid "DeepL translation error: HTTP %1"
+msgstr "Error de traducción de DeepL: HTTP %1"
+
+msgid "DeepL translation error: network failure."
+msgstr "Error de traducción de DeepL: fallo de red."
