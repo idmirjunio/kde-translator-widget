@@ -14,6 +14,8 @@ Item {
     property alias cfg_aiModel: aiModelField.text
     property alias cfg_systemPrompt: systemPromptField.text
 
+    // i18n() é injetada em tempo de execução pelo Plasma (KLocalizedContext)
+    // qmllint disable unqualified
     Kirigami.FormLayout {
         anchors.left: parent.left
         anchors.right: parent.right
