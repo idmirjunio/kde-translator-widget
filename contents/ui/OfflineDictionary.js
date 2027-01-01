@@ -98,6 +98,8 @@ function parseDictionary(text) {
         if (!Object.prototype.hasOwnProperty.call(entries, source)) {
             entries[source] = target;
             maxTermLength = Math.max(maxTermLength, source.length);
+        } else if (entries[source].toLowerCase() === source && target.toLowerCase() !== source) {
+            entries[source] = target;
         }
         count++;
     }
@@ -320,6 +322,7 @@ function translate(text, fromLanguage, toLanguage, cachedDictionaries) {
     function translateCjkToken(token) {
         var output = "";
         var offset = 0;
+        var matchedAny = false;
         var maxLength = direct
             ? direct.maxTermLength
             : sourceToEnglish.maxTermLength;
@@ -340,12 +343,13 @@ function translate(text, fromLanguage, toLanguage, cachedDictionaries) {
             if (match) {
                 output += match;
                 offset += matchLength;
+                matchedAny = true;
             } else {
                 output += token.charAt(offset);
                 offset++;
             }
         }
-        return output;
+        return { text: output, matched: matchedAny };
     }
 
     var wordPattern = /[A-Za-z0-9_\u00c0-\u02ff\u0300-\u036f\u0370-\u052f\u1e00-\u1eff\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+|[^A-Za-z0-9_\u00c0-\u02ff\u0300-\u036f\u0370-\u052f\u1e00-\u1eff\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff]+/g;
@@ -353,17 +357,37 @@ function translate(text, fromLanguage, toLanguage, cachedDictionaries) {
     var tokens = text.match(wordPattern) || [text];
     var translatedText = "";
     var useCjkSegmentation = plan.fromCode === "ja" || plan.fromCode === "zh";
+    var totalWords = 0;
+    var matchedWords = 0;
 
     for (var tokenIndex = 0; tokenIndex < tokens.length; tokenIndex++) {
         var token = tokens[tokenIndex];
         if (!isWordPattern.test(token)) {
             translatedText += token;
         } else {
-            translatedText += useCjkSegmentation
-                ? translateCjkToken(token)
-                : (lookup(token) || token);
+            totalWords++;
+            if (useCjkSegmentation) {
+                var cjkResult = translateCjkToken(token);
+                translatedText += cjkResult.text;
+                if (cjkResult.matched) {
+                    matchedWords++;
+                }
+            } else {
+                var translatedWord = lookup(token);
+                if (translatedWord) {
+                    translatedText += translatedWord;
+                    matchedWords++;
+                } else {
+                    translatedText += token;
+                }
+            }
         }
     }
 
-    return { ok: true, text: translatedText };
+    return {
+        ok: true,
+        text: translatedText,
+        matchedWords: matchedWords,
+        totalWords: totalWords
+    };
 }

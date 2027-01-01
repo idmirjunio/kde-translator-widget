@@ -176,3 +176,26 @@ test("handles HTTP download errors without corrupting existing cache", () => {
     assert.equal(completion.ok, false);
     assert.match(completion.message, /HTTP 503/);
 });
+
+test("prefers non-identical translations over self-mapped MUSE entries and reports match counts", () => {
+    const dict = {
+        "en-pt": "hello\tolá\nworld\tworld\nworld\tmundo\nradio\tradio\n"
+    };
+
+    const fullMatch = offlineDictionary.translate("Hello world!", "English", "Portuguese (Brazil)", dict);
+    assert.equal(fullMatch.ok, true);
+    assert.equal(fullMatch.text, "Olá mundo!");
+    assert.equal(fullMatch.matchedWords, 2);
+    assert.equal(fullMatch.totalWords, 2);
+
+    const noMatch = offlineDictionary.translate("hellow", "English", "Portuguese (Brazil)", dict);
+    assert.equal(noMatch.ok, true);
+    assert.equal(noMatch.text, "hellow");
+    assert.equal(noMatch.matchedWords, 0);
+    assert.equal(noMatch.totalWords, 1);
+
+    const identicalOnly = offlineDictionary.translate("radio", "English", "Portuguese (Brazil)", dict);
+    assert.equal(identicalOnly.ok, true);
+    assert.equal(identicalOnly.text, "radio");
+    assert.equal(identicalOnly.matchedWords, 1);
+});

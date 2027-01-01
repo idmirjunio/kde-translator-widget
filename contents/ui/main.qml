@@ -4,11 +4,13 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 
+import org.kde.kquickcontrolsaddons as KQuickControlsAddons
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 
 import "OfflineDictionary.js" as OfflineDictionary
+import "TranslationServices.js" as TranslationServices
 
 PlasmoidItem {
     id: root
@@ -21,10 +23,11 @@ PlasmoidItem {
     switchWidth: 300
     switchHeight: 400
 
-    //Armazena os idiomas selecionados e o mecanismo de tradução.
-    property string fromLang: "English"
-    property string toLang: "Japanese"
-    property string translationEngine: "ai"  // "offline", "google", or "ai"
+    //Armazena os idiomas selecionados e o mecanismo de tradução em sincronia com a configuração.
+    readonly property string fromLang: Plasmoid.configuration.fromLang || "English"
+    readonly property string toLang: Plasmoid.configuration.toLang || "Japanese"
+    readonly property string translationEngine: Plasmoid.configuration.translationEngine || "ai"  // "offline", "google", "mymemory", "deepl", or "ai"
+    readonly property bool autoCopyTranslation: Boolean(Plasmoid.configuration.autoCopyTranslation)
 
    //Histórico de conversas para o provedor de IA selecionado.
     property var aiChatHistory: []
@@ -37,9 +40,26 @@ PlasmoidItem {
     property bool translationInProgress: false
     property bool offlineDownloadInProgress: false
     property string offlineDictionaryStatus: ""
+    property bool recentlyCopied: false
 
-    onFromLangChanged: root.offlineDictionaryStatus = ""
-    onToLangChanged: root.offlineDictionaryStatus = ""
+    KQuickControlsAddons.Clipboard {
+        id: clipboard
+    }
+
+    Timer {
+        id: copyFeedbackTimer
+        interval: 1500
+        onTriggered: root.recentlyCopied = false
+    }
+
+    onFromLangChanged: {
+        root.offlineDictionaryStatus = "";
+        root.aiChatHistory = [];
+    }
+    onToLangChanged: {
+        root.offlineDictionaryStatus = "";
+        root.aiChatHistory = [];
+    }
     onTranslationEngineChanged: root.offlineDictionaryStatus = ""
 
     onExpandedChanged: {
@@ -47,6 +67,8 @@ PlasmoidItem {
         //retorna à interface normal da área de trabalho na próxima vez que for mostrado.
         if (!root.expanded) {
             root.panelResultMode = false;
+            root.recentlyCopied = false;
+            copyFeedbackTimer.stop();
         }
     }
 
@@ -97,11 +119,11 @@ PlasmoidItem {
         //Dê à representação do painel uma pegada horizontal explícita.
         //Sem isso, o Plasma pode dimensionar o applet apenas a partir do botão e
         //deixa o TextField sem largura visível.
-        implicitWidth: 360
+        implicitWidth: 420
         implicitHeight: compactLayout.implicitHeight
-        Layout.minimumWidth: 260
-        Layout.preferredWidth: 360
-        Layout.maximumWidth: 520
+        Layout.minimumWidth: 300
+        Layout.preferredWidth: 420
+        Layout.maximumWidth: 580
 
         RowLayout {
             id: compactLayout
@@ -111,8 +133,8 @@ PlasmoidItem {
             PlasmaComponents.TextField {
                 id: panelInputField
                 Layout.fillWidth: true
-                Layout.minimumWidth: 200
-                Layout.preferredWidth: 260
+                Layout.minimumWidth: 160
+                Layout.preferredWidth: 240
                 placeholderText: "Enter text to translate"
                 enabled: !root.translationInProgress
                 activeFocusOnTab: true
@@ -124,6 +146,16 @@ PlasmoidItem {
                 }
 
                 onAccepted: root.translateFromPanel(text)
+            }
+
+            PlasmaComponents.Button {
+                text: "⇄" 
+                enabled: !root.translationInProgress && root.fromLang !== root.toLang
+                onClicked: root.swapLanguages()
+
+                PlasmaComponents.ToolTip {
+                    text: "Swap languages (" + root.fromLang + " → " + root.toLang + ")"
+                }
             }
 
             PlasmaComponents.Button {
@@ -154,6 +186,28 @@ PlasmoidItem {
             implicitWidth: 300
             implicitHeight: 400
 
+            Connections {
+                target: root
+                function onFromLangChanged() {
+                    var idx = fromLangCombo.model.indexOf(root.fromLang);
+                    if (idx >= 0 && fromLangCombo.currentIndex !== idx) {
+                        fromLangCombo.currentIndex = idx;
+                    }
+                }
+                function onToLangChanged() {
+                    var idx = toLangCombo.model.indexOf(root.toLang);
+                    if (idx >= 0 && toLangCombo.currentIndex !== idx) {
+                        toLangCombo.currentIndex = idx;
+                    }
+                }
+                function onTranslationEngineChanged() {
+                    var idx = engineComboBox.model.indexOf(root.translationEngine);
+                    if (idx >= 0 && engineComboBox.currentIndex !== idx) {
+                        engineComboBox.currentIndex = idx;
+                    }
+                }
+            }
+
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 10
@@ -165,33 +219,27 @@ PlasmoidItem {
                         id: fromLangCombo
                         Layout.fillWidth: true
                         model: OfflineDictionary.supportedLanguages
-                        currentIndex: model.indexOf(root.fromLang)
-                        onCurrentIndexChanged: {
-                            if (currentIndex >= 0 && root.fromLang !== model[currentIndex]) {
-                                root.fromLang = model[currentIndex]
+                        currentIndex: Math.max(0, model.indexOf(root.fromLang))
+                        onActivated: function(index) {
+                            if (index >= 0 && root.fromLang !== model[index]) {
+                                Plasmoid.configuration.fromLang = model[index];
                             }
                         }
                     }
 
                     PlasmaComponents.Button {
                         text: "⇄"
-                        onClicked: {
-                            var temp = root.fromLang;
-                            root.fromLang = root.toLang;
-                            root.toLang = temp;
-                            fromLangCombo.currentIndex = fromLangCombo.model.indexOf(root.fromLang)
-                            toLangCombo.currentIndex = toLangCombo.model.indexOf(root.toLang)
-                        }
+                        onClicked: root.swapLanguages()
                     }
 
                     PlasmaComponents.ComboBox {
                         id: toLangCombo
                         Layout.fillWidth: true
                         model: OfflineDictionary.supportedLanguages
-                        currentIndex: model.indexOf(root.toLang)
-                        onCurrentIndexChanged: {
-                            if (currentIndex >= 0 && root.toLang !== model[currentIndex]) {
-                                root.toLang = model[currentIndex]
+                        currentIndex: Math.max(0, model.indexOf(root.toLang))
+                        onActivated: function(index) {
+                            if (index >= 0 && root.toLang !== model[index]) {
+                                Plasmoid.configuration.toLang = model[index];
                             }
                         }
                     }
@@ -209,11 +257,11 @@ PlasmoidItem {
                 PlasmaComponents.ComboBox {
                     id: engineComboBox
                     Layout.fillWidth: true
-                    model: ["offline", "google", "ai"]
-                    currentIndex: model.indexOf(root.translationEngine)
-                    onCurrentIndexChanged: {
-                        if (currentIndex >= 0 && root.translationEngine !== model[currentIndex]) {
-                            root.translationEngine = model[currentIndex]
+                    model: ["offline", "google", "mymemory", "deepl", "ai"]
+                    currentIndex: Math.max(0, model.indexOf(root.translationEngine))
+                    onActivated: function(index) {
+                        if (index >= 0 && root.translationEngine !== model[index]) {
+                            Plasmoid.configuration.translationEngine = model[index];
                         }
                     }
                 }
@@ -296,6 +344,31 @@ PlasmoidItem {
                 anchors.fill: parent
                 spacing: 4
 
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 4
+
+                    PlasmaComponents.Label {
+                        text: root.recentlyCopied
+                            ? "Copied to clipboard"
+                            : root.shortLanguageCode(root.fromLang) + " → " + root.shortLanguageCode(root.toLang)
+                        opacity: 0.75
+                        elide: Text.ElideRight
+                        Layout.fillWidth: true
+                    }
+
+                    PlasmaComponents.ToolButton {
+                        icon.name: root.recentlyCopied ? "checkmark" : "edit-copy"
+                        display: PlasmaComponents.AbstractButton.IconOnly
+                        enabled: root.panelResultText.trim() !== ""
+                        onClicked: root.copyToClipboard(root.panelResultText)
+
+                        PlasmaComponents.ToolTip {
+                            text: root.recentlyCopied ? "Copied!" : "Copy translation"
+                        }
+                    }
+                }
+
                 PlasmaComponents.TextArea {
                     text: root.panelResultText
                     placeholderText: "Translation appears here..."
@@ -323,6 +396,32 @@ PlasmoidItem {
         }
     }
 
+    function shortLanguageCode(language) {
+        var code = OfflineDictionary.languageCodes[language];
+        if (code) {
+            return code.toUpperCase();
+        }
+        return language ? language.substring(0, 2).toUpperCase() : "?";
+    }
+
+    function swapLanguages() {
+        if (root.fromLang === root.toLang) {
+            return;
+        }
+        var temp = root.fromLang;
+        Plasmoid.configuration.fromLang = root.toLang;
+        Plasmoid.configuration.toLang = temp;
+    }
+
+    function copyToClipboard(text) {
+        if (typeof text !== "string" || text.trim() === "") {
+            return;
+        }
+        clipboard.content = text;
+        root.recentlyCopied = true;
+        copyFeedbackTimer.restart();
+    }
+
     function translateFromPanel(text) {
         root.translateText(text, function(result) {
             root.panelResultText = result;
@@ -331,8 +430,11 @@ PlasmoidItem {
         });
     }
 
-    function completeTranslation(callback, result) {
+    function completeTranslation(callback, result, isSuccess) {
         root.translationInProgress = false;
+        if (isSuccess === true && root.autoCopyTranslation) {
+            root.copyToClipboard(result);
+        }
         callback(result);
     }
 
@@ -349,6 +451,8 @@ PlasmoidItem {
             return;
         }
 
+        root.recentlyCopied = false;
+        copyFeedbackTimer.stop();
         root.translationInProgress = true;
 
         if (root.translationEngine === "offline") {
@@ -357,49 +461,44 @@ PlasmoidItem {
         }
 
         if (root.translationEngine === "google") {
-            var googleApiKey = Plasmoid.configuration.googleApiKey;
-            if (!googleApiKey) {
-                root.completeTranslation(callback, "Google API key not set in configuration.");
-                return;
-            }
-
-            var googleUrl = "https://translation.googleapis.com/language/translate/v2?key=" + googleApiKey;
-            var googleParams = {
-                q: text,
-                source: root.googleLanguageCode(root.fromLang),
-                target: root.googleLanguageCode(root.toLang),
-                format: "text"
-            };
-
-            var googleXhr = new XMLHttpRequest();
-            googleXhr.open("POST", googleUrl);
-            googleXhr.setRequestHeader("Content-Type", "application/json");
-            googleXhr.onreadystatechange = function() {
-                if (googleXhr.readyState !== XMLHttpRequest.DONE) {
-                    return;
+            TranslationServices.translateGoogle(
+                text,
+                root.fromLang,
+                root.toLang,
+                Plasmoid.configuration.googleApiKey,
+                { fallbackToPublic: true },
+                function(result, ok) {
+                    root.completeTranslation(callback, result, ok);
                 }
+            );
+            return;
+        }
 
-                var result = "Translation error: " + googleXhr.status;
-                if (googleXhr.status === 200) {
-                    try {
-                        var response = JSON.parse(googleXhr.responseText);
-                        if (response.data && response.data.translations &&
-                            response.data.translations.length > 0) {
-                            result = response.data.translations[0].translatedText;
-                        } else {
-                            result = "Translation error: unexpected response.";
-                        }
-                    } catch (error) {
-                        result = "Translation error: invalid response.";
-                    }
+        if (root.translationEngine === "mymemory") {
+            TranslationServices.translateMyMemory(
+                text,
+                root.fromLang,
+                root.toLang,
+                Plasmoid.configuration.mymemoryEmail,
+                null,
+                function(result, ok) {
+                    root.completeTranslation(callback, result, ok);
                 }
+            );
+            return;
+        }
 
-                root.completeTranslation(callback, result);
-            };
-            googleXhr.onerror = function() {
-                root.completeTranslation(callback, "Translation error: network failure.");
-            };
-            googleXhr.send(JSON.stringify(googleParams));
+        if (root.translationEngine === "deepl") {
+            TranslationServices.translateDeepL(
+                text,
+                root.fromLang,
+                root.toLang,
+                Plasmoid.configuration.deeplApiKey,
+                null,
+                function(result, ok) {
+                    root.completeTranslation(callback, result, ok);
+                }
+            );
             return;
         }
 
@@ -412,19 +511,29 @@ PlasmoidItem {
         var parsedCache = OfflineDictionary.parseCache(Plasmoid.configuration.offlineDictionaries);
         if (!parsedCache.ok) {
             root.offlineDictionaryStatus = parsedCache.error;
-            root.completeTranslation(callback, parsedCache.error);
+            root.completeTranslation(callback, parsedCache.error, false);
             return;
         }
 
         var result = OfflineDictionary.translate(text, root.fromLang, root.toLang, parsedCache.cache);
         if (!result.ok) {
             root.offlineDictionaryStatus = result.error;
-            root.completeTranslation(callback, result.error);
+            root.completeTranslation(callback, result.error, false);
             return;
         }
 
-        root.offlineDictionaryStatus = "Translation completed using the saved offline dictionary.";
-        root.completeTranslation(callback, result.text);
+        var pairLabel = root.fromLang + " → " + root.toLang;
+        var hasTranslatedMatch = true;
+        if (result.totalWords > 0 && result.matchedWords === 0) {
+            hasTranslatedMatch = false;
+            root.offlineDictionaryStatus = "No matching words found in the offline dictionary (" + pairLabel + ").";
+        } else if (result.matchedWords < result.totalWords) {
+            root.offlineDictionaryStatus = "Translated " + result.matchedWords + " of " + result.totalWords +
+                " words using the saved offline dictionary (" + pairLabel + ").";
+        } else {
+            root.offlineDictionaryStatus = "Translation completed using the saved offline dictionary (" + pairLabel + ").";
+        }
+        root.completeTranslation(callback, result.text, hasTranslatedMatch);
     }
 
     function downloadOfflineDictionaries() {
@@ -453,15 +562,6 @@ PlasmoidItem {
                 }
             }
         );
-    }
-
-    function googleLanguageCode(language) {
-        // Google Translate expects language codes rather than the display names
-        // shown in the language selectors.
-        if (language === "Portuguese (Brazil)") {
-            return "pt";
-        }
-        return language;
     }
 
     function aiProviderDetails(provider) {
@@ -518,20 +618,20 @@ PlasmoidItem {
             root.aiChatHistory[root.aiChatHistory.length - 1].role === "user") {
             root.aiChatHistory.pop();
         }
-        root.completeTranslation(callback, result);
+        root.completeTranslation(callback, result, false);
     }
 
     function translateWithAiProvider(text, callback) {
         var provider = Plasmoid.configuration.aiProvider || "openai";
         var details = root.aiProviderDetails(provider);
         if (!details) {
-            root.completeTranslation(callback, "Unknown AI provider selected in configuration.");
+            root.completeTranslation(callback, "Unknown AI provider selected in configuration.", false);
             return;
         }
 
         var apiKey = Plasmoid.configuration.openaiApiKey || "";
         if (details.requiresKey && !apiKey) {
-            root.completeTranslation(callback, "API key not set for the selected AI provider.");
+            root.completeTranslation(callback, "API key not set for the selected AI provider.", false);
             return;
         }
 
@@ -543,7 +643,7 @@ PlasmoidItem {
             model = details.defaultModel;
         }
         if (!model) {
-            root.completeTranslation(callback, "Set a model identifier for the selected provider in configuration.");
+            root.completeTranslation(callback, "Set a model identifier for the selected provider in configuration.", false);
             return;
         }
 
@@ -655,7 +755,7 @@ PlasmoidItem {
                 }
 
                 root.aiChatHistory.push({ role: "assistant", content: translatedText });
-                root.completeTranslation(callback, translatedText);
+                root.completeTranslation(callback, translatedText, true);
             } catch (error) {
                 root.failAiRequest(callback, "Translation error: invalid response.");
             }

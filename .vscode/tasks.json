@@ -28,7 +28,7 @@
         {
             "label": "3. Reiniciar Plasma (Modo Normal)",
             "type": "shell",
-            "command": "pkill -f 'plasmashell.*qmljsdebugger' || true; systemctl --user restart plasma-plasmashell",
+            "command": "pkill -f '[p]lasmashell.*qmljsdebugger' || true; for i in 1 2 3 4 5 6 7 8 9 10; do pgrep -f '[p]lasmashell.*qmljsdebugger' >/dev/null || break; sleep 0.2; done; pkill -9 -f '[p]lasmashell.*qmljsdebugger' 2>/dev/null || true; systemctl --user restart plasma-plasmashell.service",
             "problemMatcher": []
         },
         {
@@ -38,6 +38,15 @@
             "options": {
                 "cwd": "${workspaceFolder}"
             }
+        },
+        {
+            "label": "Atualizar e Reiniciar Plasma",
+            "dependsOrder": "sequence",
+            "dependsOn": [
+                "1. Atualizar Widget",
+                "3. Reiniciar Plasma (Modo Normal)"
+            ],
+            "problemMatcher": []
         },
         {
             "label": "Atualizar e Reiniciar em Debug",

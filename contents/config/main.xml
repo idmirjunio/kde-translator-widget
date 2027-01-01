@@ -5,7 +5,25 @@
       http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
     <kcfgfile name=""/>
     <group name="General">
+        <entry name="translationEngine" type="String">
+            <default>ai</default>
+        </entry>
+        <entry name="fromLang" type="String">
+            <default>English</default>
+        </entry>
+        <entry name="toLang" type="String">
+            <default>Japanese</default>
+        </entry>
+        <entry name="autoCopyTranslation" type="Bool">
+            <default>false</default>
+        </entry>
         <entry name="googleApiKey" type="String">
+            <default></default>
+        </entry>
+        <entry name="mymemoryEmail" type="String">
+            <default></default>
+        </entry>
+        <entry name="deeplApiKey" type="String">
             <default></default>
         </entry>
         <entry name="openaiApiKey" type="String">

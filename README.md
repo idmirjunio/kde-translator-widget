@@ -6,8 +6,11 @@
   Together AI, Fireworks AI, Perplexity, xAI, Cerebras, DeepInfra, Hugging Face,
   Qwen, and SambaNova
 - Local LLM translation via LM Studio, Ollama, LocalAI, llama.cpp, or vLLM
-- Google Translate (using google API)
+- Google Translate (free key-less public endpoint as fallback, or optional Google Cloud Translation API v2 key)
+- MyMemory Translation API (free without a key; optional email increases daily quota from 5,000 to 50,000 chars/day)
+- DeepL API v2 (auto-detects Free `:fx` and Pro API keys)
 - Offline word lookup using downloadable bilingual dictionaries
+- Quick copy button in the panel translation popup and optional automatic copy to clipboard in widget settings
 
 ![Screenshot_20250210_040749](https://github.com/user-attachments/assets/eea9264d-33e8-4cd7-b1f5-c7f103f56c74)
 
