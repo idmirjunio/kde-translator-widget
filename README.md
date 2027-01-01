@@ -7,9 +7,32 @@
   Qwen, and SambaNova
 - Local LLM translation via LM Studio, Ollama, LocalAI, llama.cpp, or vLLM
 - Google Translate (using google API)
-- Local Software Translation (TODO)
+- Offline word lookup using downloadable bilingual dictionaries
 
 ![Screenshot_20250210_040749](https://github.com/user-attachments/assets/eea9264d-33e8-4cd7-b1f5-c7f103f56c74)
+
+## Offline dictionaries
+
+Open the widget configuration (**General → Offline Dictionaries**) or select
+**offline** as the translation engine in the widget, choose the source and
+target languages, and click **Download dictionary** while connected to the
+internet. In widget settings, you can also download both directions at once,
+view downloaded pairs, or clear saved dictionaries (remember to click **Apply**
+or **OK** to save).
+
+The selected dictionary data is saved in the widget configuration and can be
+used without a network connection afterward. For pairs without a direct
+dictionary, the widget downloads the two dictionaries needed to translate
+through English.
+
+Offline mode performs word-by-word lookup; it is not a sentence translation
+model. Unknown words are left unchanged, so grammar and context are not
+translated. The widget downloads the 5,000-entry dictionaries from MUSE by
+Facebook Research
+([dataset](https://github.com/facebookresearch/MUSE#ground-truth-bilingual-dictionaries),
+[license](https://github.com/facebookresearch/MUSE/blob/main/LICENSE)), licensed
+CC BY-NC 4.0 for non-commercial use. Chinese data does not distinguish Mandarin
+from Cantonese.
 
 ## Roadmap:
 

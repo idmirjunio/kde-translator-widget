@@ -27,5 +27,8 @@
         <entry name="systemPrompt" type="String">
             <default>Translate the following into native sounding ${root.toLang}, be sure it doesn't sound auto-translated and only respond with the result, do not respond in quotes, do not format it differently than the input:\n\n</default>
         </entry>
+        <entry name="offlineDictionaries" type="String">
+            <default>{}</default>
+        </entry>
     </group>
 </kcfg>

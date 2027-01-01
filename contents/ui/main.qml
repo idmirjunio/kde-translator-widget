@@ -8,6 +8,7 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.plasmoid
 import org.kde.plasma.components as PlasmaComponents
 
+import "OfflineDictionary.js" as OfflineDictionary
 
 PlasmoidItem {
     id: root
@@ -34,6 +35,12 @@ PlasmoidItem {
     property string panelResultText: ""
     property bool panelResultMode: false
     property bool translationInProgress: false
+    property bool offlineDownloadInProgress: false
+    property string offlineDictionaryStatus: ""
+
+    onFromLangChanged: root.offlineDictionaryStatus = ""
+    onToLangChanged: root.offlineDictionaryStatus = ""
+    onTranslationEngineChanged: root.offlineDictionaryStatus = ""
 
     onExpandedChanged: {
         //Depois que o pop-up de resultado do painel for fechado, a representação completa deverá
@@ -157,7 +164,7 @@ PlasmoidItem {
                     PlasmaComponents.ComboBox {
                         id: fromLangCombo
                         Layout.fillWidth: true
-                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian", "Portuguese (Brazil)"]
+                        model: OfflineDictionary.supportedLanguages
                         currentIndex: model.indexOf(root.fromLang)
                         onCurrentIndexChanged: {
                             if (currentIndex >= 0 && root.fromLang !== model[currentIndex]) {
@@ -180,7 +187,7 @@ PlasmoidItem {
                     PlasmaComponents.ComboBox {
                         id: toLangCombo
                         Layout.fillWidth: true
-                        model: ["English", "Spanish", "German", "French", "Italian", "Japanese", "Chinese (Mandarin)", "Chinese (Cantonese)", "Russian", "Portuguese (Brazil)"]
+                        model: OfflineDictionary.supportedLanguages
                         currentIndex: model.indexOf(root.toLang)
                         onCurrentIndexChanged: {
                             if (currentIndex >= 0 && root.toLang !== model[currentIndex]) {
@@ -209,6 +216,28 @@ PlasmoidItem {
                             root.translationEngine = model[currentIndex]
                         }
                     }
+                }
+
+                PlasmaComponents.Button {
+                    text: root.offlineDownloadInProgress ? "Downloading dictionary…" : "Download dictionary"
+                    visible: root.translationEngine === "offline"
+                    enabled: !root.offlineDownloadInProgress && !root.translationInProgress
+                    Layout.fillWidth: true
+                    onClicked: root.downloadOfflineDictionaries()
+                }
+
+                PlasmaComponents.Label {
+                    text: "Offline mode uses word lookup (MUSE, CC BY-NC 4.0). You can also manage dictionaries in widget settings."
+                    visible: root.translationEngine === "offline"
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
+
+                PlasmaComponents.Label {
+                    text: root.offlineDictionaryStatus
+                    visible: root.translationEngine === "offline" && root.offlineDictionaryStatus !== ""
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
                 }
 
                 RowLayout {
@@ -263,12 +292,33 @@ PlasmoidItem {
             implicitWidth: 360
             implicitHeight: 180
 
-            PlasmaComponents.TextArea {
+            ColumnLayout {
                 anchors.fill: parent
-                text: root.panelResultText
-                placeholderText: "Translation appears here..."
-                readOnly: true
-                wrapMode: TextEdit.Wrap
+                spacing: 4
+
+                PlasmaComponents.TextArea {
+                    text: root.panelResultText
+                    placeholderText: "Translation appears here..."
+                    readOnly: true
+                    wrapMode: TextEdit.Wrap
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
+
+                PlasmaComponents.Button {
+                    text: root.offlineDownloadInProgress ? "Downloading dictionary…" : "Download dictionary"
+                    visible: root.translationEngine === "offline"
+                    enabled: !root.offlineDownloadInProgress && !root.translationInProgress
+                    Layout.fillWidth: true
+                    onClicked: root.downloadOfflineDictionaries()
+                }
+
+                PlasmaComponents.Label {
+                    text: root.offlineDictionaryStatus
+                    visible: root.translationEngine === "offline" && root.offlineDictionaryStatus !== ""
+                    wrapMode: Text.WordWrap
+                    Layout.fillWidth: true
+                }
             }
         }
     }
@@ -302,8 +352,7 @@ PlasmoidItem {
         root.translationInProgress = true;
 
         if (root.translationEngine === "offline") {
-            // Offline/dummy translation logic: reverse the text.
-            root.completeTranslation(callback, text.split("").reverse().join(""));
+            root.translateOfflineText(text, callback);
             return;
         }
 
@@ -357,6 +406,53 @@ PlasmoidItem {
         if (root.translationEngine === "ai") {
             root.translateWithAiProvider(text, callback);
         }
+    }
+
+    function translateOfflineText(text, callback) {
+        var parsedCache = OfflineDictionary.parseCache(Plasmoid.configuration.offlineDictionaries);
+        if (!parsedCache.ok) {
+            root.offlineDictionaryStatus = parsedCache.error;
+            root.completeTranslation(callback, parsedCache.error);
+            return;
+        }
+
+        var result = OfflineDictionary.translate(text, root.fromLang, root.toLang, parsedCache.cache);
+        if (!result.ok) {
+            root.offlineDictionaryStatus = result.error;
+            root.completeTranslation(callback, result.error);
+            return;
+        }
+
+        root.offlineDictionaryStatus = "Translation completed using the saved offline dictionary.";
+        root.completeTranslation(callback, result.text);
+    }
+
+    function downloadOfflineDictionaries() {
+        if (root.offlineDownloadInProgress) {
+            return;
+        }
+
+        root.offlineDownloadInProgress = true;
+        OfflineDictionary.downloadPair(
+            root.fromLang,
+            root.toLang,
+            Plasmoid.configuration.offlineDictionaries,
+            { bidirectional: false },
+            {
+                onProgress: function(message) {
+                    root.offlineDictionaryStatus = message;
+                },
+                onComplete: function(result) {
+                    root.offlineDownloadInProgress = false;
+                    if (result.ok && !result.alreadyDownloaded) {
+                        Plasmoid.configuration.offlineDictionaries = result.cacheJson;
+                        root.offlineDictionaryStatus = result.message + " It is now available offline.";
+                    } else {
+                        root.offlineDictionaryStatus = result.message;
+                    }
+                }
+            }
+        );
     }
 
     function googleLanguageCode(language) {
