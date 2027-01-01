@@ -47,6 +47,17 @@ KCM.SimpleKCM {
     property bool offlineDownloadInProgress: false
     property string offlineDictionaryStatus: ""
     readonly property var downloadedDictionaries: OfflineDictionary.listDownloadedDictionaries(page.cfg_offlineDictionaries)
+    readonly property var localizedLanguages: OfflineDictionary.languageModel(page.tr)
+
+    function tr(text, a1, a2, a3) {
+        // i18n() é injetada em tempo de execução pelo Plasma (KLocalizedContext)
+        // qmllint disable unqualified
+        if (a1 === undefined) return i18n(text);
+        if (a2 === undefined) return i18n(text, a1);
+        if (a3 === undefined) return i18n(text, a1, a2);
+        return i18n(text, a1, a2, a3);
+        // qmllint enable unqualified
+    }
 
     function findValueIndex(modelList, targetValue) {
         if (!modelList) {
@@ -68,13 +79,13 @@ KCM.SimpleKCM {
             translationEngineCombo.currentIndex = engineIdx;
         }
 
-        var fromIdx = OfflineDictionary.supportedLanguages.indexOf(page.cfg_fromLang);
-        if (fromIdx >= 0 && fromLangCombo.currentIndex !== fromIdx) {
+        var fromIdx = page.findValueIndex(fromLangCombo.model, page.cfg_fromLang);
+        if (fromLangCombo.currentIndex !== fromIdx) {
             fromLangCombo.currentIndex = fromIdx;
         }
 
-        var toIdx = OfflineDictionary.supportedLanguages.indexOf(page.cfg_toLang);
-        if (toIdx >= 0 && toLangCombo.currentIndex !== toIdx) {
+        var toIdx = page.findValueIndex(toLangCombo.model, page.cfg_toLang);
+        if (toLangCombo.currentIndex !== toIdx) {
             toLangCombo.currentIndex = toIdx;
         }
 
@@ -135,7 +146,7 @@ KCM.SimpleKCM {
             page.cfg_fromLang,
             page.cfg_toLang,
             page.cfg_offlineDictionaries,
-            { bidirectional: offlineBidirectionalCheck.checked },
+            { bidirectional: offlineBidirectionalCheck.checked, tr: page.tr },
             {
                 onProgress: function(message) {
                     page.offlineDictionaryStatus = message;
@@ -144,10 +155,8 @@ KCM.SimpleKCM {
                     page.offlineDownloadInProgress = false;
                     if (result.ok && !result.alreadyDownloaded) {
                         page.cfg_offlineDictionaries = result.cacheJson;
-                        // qmllint disable unqualified
                         page.offlineDictionaryStatus = result.message + " " +
-                            i18n("Click Apply or OK to save the downloaded dictionary.");
-                        // qmllint enable unqualified
+                            page.tr("Click Apply or OK to save the downloaded dictionary.");
                     } else {
                         page.offlineDictionaryStatus = result.message;
                     }
@@ -161,9 +170,7 @@ KCM.SimpleKCM {
             return;
         }
         page.cfg_offlineDictionaries = "{}";
-        // qmllint disable unqualified
-        page.offlineDictionaryStatus = i18n("Offline dictionaries cleared. Click Apply or OK to save.");
-        // qmllint enable unqualified
+        page.offlineDictionaryStatus = page.tr("Offline dictionaries cleared. Click Apply or OK to save.");
     }
 
     // i18n() é injetada em tempo de execução pelo Plasma (KLocalizedContext)
@@ -202,11 +209,13 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             id: fromLangCombo
             Kirigami.FormData.label: i18n("Source Language")
-            model: OfflineDictionary.supportedLanguages
+            textRole: "text"
+            valueRole: "value"
+            model: page.localizedLanguages
             enabled: !page.offlineDownloadInProgress
             function applySelection(index) {
-                if (index >= 0 && index < OfflineDictionary.supportedLanguages.length) {
-                    var selected = OfflineDictionary.supportedLanguages[index];
+                if (index >= 0 && index < model.length) {
+                    var selected = model[index].value;
                     if (page.cfg_fromLang !== selected) {
                         page.cfg_fromLang = selected;
                         page.offlineDictionaryStatus = "";
@@ -224,11 +233,13 @@ KCM.SimpleKCM {
         QQC2.ComboBox {
             id: toLangCombo
             Kirigami.FormData.label: i18n("Target Language")
-            model: OfflineDictionary.supportedLanguages
+            textRole: "text"
+            valueRole: "value"
+            model: page.localizedLanguages
             enabled: !page.offlineDownloadInProgress
             function applySelection(index) {
-                if (index >= 0 && index < OfflineDictionary.supportedLanguages.length) {
-                    var selected = OfflineDictionary.supportedLanguages[index];
+                if (index >= 0 && index < model.length) {
+                    var selected = model[index].value;
                     if (page.cfg_toLang !== selected) {
                         page.cfg_toLang = selected;
                         page.offlineDictionaryStatus = "";
@@ -263,7 +274,9 @@ KCM.SimpleKCM {
 
         QQC2.Label {
             Kirigami.FormData.label: i18n("Selected Pair:")
-            text: page.cfg_fromLang + (offlineBidirectionalCheck.checked ? " ↔ " : " → ") + page.cfg_toLang
+            text: OfflineDictionary.localizedLanguageName(page.cfg_fromLang, page.tr) +
+                (offlineBidirectionalCheck.checked ? " ↔ " : " → ") +
+                OfflineDictionary.localizedLanguageName(page.cfg_toLang, page.tr)
             wrapMode: Text.WordWrap
             Layout.fillWidth: true
         }
@@ -403,13 +416,13 @@ KCM.SimpleKCM {
                         ? i18n("Enter the model identifier served locally")
                         : ["openai", "gemini", "mistral"].indexOf(page.cfg_aiProvider) >= 0
                             ? i18n("Leave blank to use the provider default, or enter a model identifier")
-                            : i18n("Ex: qwen/qwen3.5-2b")
+                            : i18n("e.g. qwen/qwen3.5-2b")
         }
 
         QQC2.TextField {
             id: systemPromptField
             Kirigami.FormData.label: i18n("System Prompt")
-            placeholderText: i18n("Ex: Traduza o texto para o idioma X")
+            placeholderText: i18n("e.g. Translate the text into language X")
         }
     }
 }

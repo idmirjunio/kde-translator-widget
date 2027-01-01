@@ -1,0 +1,490 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the kde-translator-widget package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: kde-translator-widget 1.0.0\n"
+"Report-Msgid-Bugs-To: ccsstm@gmail.com\n"
+"POT-Creation-Date: 2027-01-01 17:28-0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: contents/config/config.qml:8
+msgid "General"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:159
+msgid "Click Apply or OK to save the downloaded dictionary."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:173
+msgid "Offline dictionaries cleared. Click Apply or OK to save."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:181
+msgid "Translation"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:186
+msgid "Translation Mode"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:190 contents/ui/main.qml:306
+msgid "AI"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:191 contents/ui/main.qml:303
+msgid "Google Translate"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:192 contents/ui/main.qml:304
+msgid "MyMemory"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:193 contents/ui/main.qml:305
+msgid "DeepL"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:194 contents/ui/main.qml:302
+msgid "Offline Dictionary"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:211
+msgid "Source Language"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:235
+msgid "Target Language"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:258
+msgid "Swap Languages (⇄)"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:266
+msgid "Clipboard"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:267
+msgid "Automatically copy translations to clipboard"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:272
+msgid "Offline Dictionaries"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:276
+msgid "Selected Pair:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:286
+msgid "Download both directions (A ↔ B)"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:296 contents/ui/main.qml:317
+#: contents/ui/main.qml:429
+msgid "Downloading dictionary…"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:297 contents/ui/main.qml:317
+#: contents/ui/main.qml:429
+msgid "Download dictionary"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:304
+msgid "Clear downloaded"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:312
+msgid "Downloaded:"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:315
+msgid "None"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:328
+msgid ""
+"Offline mode performs word-by-word lookup using MUSE 5,000-entry bilingual "
+"dictionaries (CC BY-NC 4.0, non-commercial use). Chinese data does not "
+"distinguish Mandarin from Cantonese."
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:336
+msgid "API & AI Providers"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:341
+msgid "Google Translate API Key"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:343
+msgid "Optional — leave blank to use free public endpoint"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:348
+msgid "MyMemory Email (Optional)"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:349
+msgid "Optional — raises free quota from 5,000 to 50,000 chars/day"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:354
+msgid "DeepL API Key"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:356
+msgid "Free (:fx) and Pro keys are detected automatically"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:361
+msgid "AI Provider"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:402
+msgid "AI Provider API Key"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:405
+msgid "API key"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:410
+msgid "AI Model"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:412
+msgid "Enter the model identifier loaded in LM Studio"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:414
+msgid "Enter an installed Ollama model, e.g. llama3.2"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:416
+msgid "Enter the model identifier served locally"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:418
+msgid "Leave blank to use the provider default, or enter a model identifier"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:419
+msgid "e.g. qwen/qwen3.5-2b"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:424
+msgid "System Prompt"
+msgstr ""
+
+#: contents/ui/ConfigGeneral.qml:425
+msgid "e.g. Translate the text into language X"
+msgstr ""
+
+#: contents/ui/main.qml:161 contents/ui/main.qml:289
+msgid "Enter text to translate"
+msgstr ""
+
+#: contents/ui/main.qml:181 contents/ui/main.qml:265
+msgid "Swap languages (%1 → %2)"
+msgstr ""
+
+#: contents/ui/main.qml:189 contents/ui/main.qml:343
+msgid "Translate"
+msgstr ""
+
+#: contents/ui/main.qml:325
+msgid ""
+"Offline mode uses word lookup (MUSE, CC BY-NC 4.0). You can also manage "
+"dictionaries in widget settings."
+msgstr ""
+
+#: contents/ui/main.qml:343
+msgid "Translating…"
+msgstr ""
+
+#: contents/ui/main.qml:359
+msgid ""
+"Start a new topic. The previously translated text is part of the AI "
+"conversation until a new topic is started, this is to help translation "
+"accuracy by keeping the AI aware of context."
+msgstr ""
+
+#: contents/ui/main.qml:365
+msgid "New topic started. Conversation cleared."
+msgstr ""
+
+#: contents/ui/main.qml:373 contents/ui/main.qml:421
+msgid "Translation appears here..."
+msgstr ""
+
+#: contents/ui/main.qml:400
+msgid "Copied to clipboard"
+msgstr ""
+
+#: contents/ui/main.qml:414
+msgid "Copied!"
+msgstr ""
+
+#: contents/ui/main.qml:414
+msgid "Copy translation"
+msgstr ""
+
+#: contents/ui/main.qml:497
+msgid "Please enter text to translate."
+msgstr ""
+
+#: contents/ui/main.qml:577
+msgid "No matching words found in the offline dictionary (%1)."
+msgstr ""
+
+#: contents/ui/main.qml:580
+msgid "Translated %1 of %2 words using the saved offline dictionary (%3)."
+msgstr ""
+
+#: contents/ui/main.qml:586
+msgid "Translation completed using the saved offline dictionary (%1)."
+msgstr ""
+
+#: contents/ui/main.qml:610
+msgid "%1 It is now available offline."
+msgstr ""
+
+#: contents/ui/main.qml:680
+msgid "Unknown AI provider selected in configuration."
+msgstr ""
+
+#: contents/ui/main.qml:686
+msgid "API key not set for the selected AI provider."
+msgstr ""
+
+#: contents/ui/main.qml:698
+msgid "Set a model identifier for the selected provider in configuration."
+msgstr ""
+
+#: contents/ui/main.qml:766 contents/ui/TranslationServices.js:148
+#: contents/ui/TranslationServices.js:222
+msgid "Translation error: %1"
+msgstr ""
+
+#: contents/ui/main.qml:805 contents/ui/TranslationServices.js:96
+#: contents/ui/TranslationServices.js:108
+#: contents/ui/TranslationServices.js:210
+msgid "Translation error: unexpected response."
+msgstr ""
+
+#: contents/ui/main.qml:812 contents/ui/TranslationServices.js:112
+#: contents/ui/TranslationServices.js:212
+msgid "Translation error: invalid response."
+msgstr ""
+
+#: contents/ui/main.qml:820 contents/ui/TranslationServices.js:159
+#: contents/ui/TranslationServices.js:227
+msgid "Translation error: network failure."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:43
+msgid "English"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:45
+msgid "Spanish"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:47
+msgid "German"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:49
+msgid "French"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:51
+msgid "Italian"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:53
+msgid "Japanese"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:55
+msgid "Chinese (Mandarin)"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:57
+msgid "Chinese (Cantonese)"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:59
+msgid "Russian"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:61
+msgid "Portuguese (Brazil)"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:89
+msgid "The selected language is not supported by the offline dictionary."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:125
+msgid ""
+"The saved offline dictionary cache is invalid. Re-download the dictionary."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:133
+msgid "The downloaded dictionary is empty or invalid."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:159
+msgid "The downloaded dictionary contains no usable entries."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:199
+msgid "These languages are identical; no dictionary download is needed."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:200
+msgid ""
+"The available Chinese dictionary does not distinguish Mandarin from "
+"Cantonese."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:240
+msgid "Dictionary is already downloaded and ready for offline use."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:245
+msgid "Connecting to the dictionary source…"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:262 contents/ui/OfflineDictionary.js:297
+msgid "Downloaded %1."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:268
+msgid "Downloading %1 (%2/%3)…"
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:280
+msgid ""
+"Dictionary download failed for %1 (HTTP %2). Check the connection and try "
+"again."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:291
+msgid "The downloaded file did not contain a complete dictionary."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:305
+msgid "Dictionary download failed because of a network error."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:327
+msgid ""
+"The downloaded Chinese dictionary does not distinguish Mandarin from "
+"Cantonese."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:337
+msgid ""
+"The offline dictionary is not downloaded. Connect to the internet and "
+"download the dictionary for this language pair first."
+msgstr ""
+
+#: contents/ui/OfflineDictionary.js:345
+msgid ""
+"The saved offline dictionary is invalid. Download it again while connected "
+"to the internet."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:89
+msgid ""
+"Google public endpoint blocked automated requests. Try MyMemory, DeepL, AI, "
+"or configure a Google API key."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:146
+msgid ""
+"Google Translate rate limit exceeded. Try again shortly or configure an API "
+"key."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:265
+msgid ""
+"MyMemory daily quota exceeded. Add an optional email in settings or try "
+"again tomorrow."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:267
+msgid "MyMemory translation error: HTTP %1"
+msgstr ""
+
+#: contents/ui/TranslationServices.js:276
+msgid "MyMemory daily quota exceeded."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:280
+msgid "unexpected response."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:280
+msgid "MyMemory error (%1): %2"
+msgstr ""
+
+#: contents/ui/TranslationServices.js:288
+msgid "MyMemory translation error: unexpected response."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:290
+msgid "MyMemory translation error: invalid response."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:296
+msgid "MyMemory translation error: network failure."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:307
+msgid "DeepL API key not set in configuration."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:314
+msgid "The selected language is not supported by DeepL."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:349
+msgid "DeepL translation error: unexpected response."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:351
+msgid "DeepL translation error: invalid response."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:357
+msgid "DeepL authentication failed (HTTP 403). Check your API key."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:359
+msgid "DeepL character quota exceeded (HTTP 456)."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:361
+msgid "DeepL rate limit exceeded (HTTP 429). Try again shortly."
+msgstr ""
+
+#: contents/ui/TranslationServices.js:363
+msgid "DeepL translation error: HTTP %1"
+msgstr ""
+
+#: contents/ui/TranslationServices.js:369
+msgid "DeepL translation error: network failure."
+msgstr ""

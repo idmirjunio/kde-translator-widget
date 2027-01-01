@@ -11,6 +11,7 @@
 - DeepL API v2 (auto-detects Free `:fx` and Pro API keys)
 - Offline word lookup using downloadable bilingual dictionaries
 - Quick copy button in the panel translation popup and optional automatic copy to clipboard in widget settings
+- Automatic system-locale UI localization via Plasma `i18n` (`pt_BR`, `pt`, `es`, with English fallback)
 
 ![Screenshot_20250210_040749](https://github.com/user-attachments/assets/eea9264d-33e8-4cd7-b1f5-c7f103f56c74)
 
