@@ -2,21 +2,49 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Instalar Widget no Sistema",
+            "type": "shell",
+            "command": "kpackagetool6 -t Plasma/Applet -i .",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
+        },
+        {
             "label": "1. Atualizar Widget",
             "type": "shell",
-            "command": "kpackagetool6 -t Plasma/Applet -u ."
+            "command": "kpackagetool6 -t Plasma/Applet -u .",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": []
         },
         {
-            "label": "2. Reiniciar Plasma Shell",
+            "label": "2. Reiniciar Plasma (Modo Debug)",
             "type": "shell",
-            "command": "systemctl --user restart plasma-plasmashell"
+            "command": "PLASMA_ENABLE_QML_DEBUG=1 plasmashell --replace -qmljsdebugger=port:3768",
+            "isBackground": true
         },
         {
-            "label": "Reinstalar e Recarregar Widget",
+            "label": "3. Reiniciar Plasma (Modo Normal)",
+            "type": "shell",
+            "command": "pkill -f 'plasmashell.*qmljsdebugger' || true; systemctl --user restart plasma-plasmashell",
+            "problemMatcher": []
+        },
+        {
+            "label": "4. Abrir widget no painel(plasmaviewer)",
+            "type": "shell",
+            "command": "plasmoidviewer -a . -l topedge -f horizontal -s 350x44 -qmljsdebugger=port:3768,block",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            }
+        },
+        {
+            "label": "Atualizar e Reiniciar em Debug",
             "dependsOrder": "sequence",
             "dependsOn": [
                 "1. Atualizar Widget",
-                "2. Reiniciar Plasma Shell"
+                "2. Reiniciar Plasma (Modo Debug)"
             ],
             "group": {
                 "kind": "build",
@@ -25,4 +53,3 @@
         }
     ]
 }
-

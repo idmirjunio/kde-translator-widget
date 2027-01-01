@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Depurar Widget no Plasmoidviewer",
+            "type": "qml",
+            "request": "launch",
+            "program": "/usr/bin/plasmoidviewer",
+            "args": [
+                "-a",
+                "${workspaceFolder}",
+                "-l",
+                "topedge",
+                "-f",
+                "horizontal",
+                "-s",
+                "350x44"
+            ]
+        },
+        {
+            "name": "Conectar no Painel (Attach)",
+            "type": "qml",
+            "request": "attach",
+            "port": "3768",
+            "host": "127.0.0.1"
+            // "preLaunchTask": "4. Abrir widget no painel(plasmaviewer)"
+        }
+    ]
+}
