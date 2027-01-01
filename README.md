@@ -15,6 +15,22 @@
 
 ![Screenshot_20250210_040749](https://github.com/user-attachments/assets/eea9264d-33e8-4cd7-b1f5-c7f103f56c74)
 
+## Compact panel version
+
+When placed on a KDE Plasma panel, the widget switches automatically to a
+compact inline bar instead of hiding behind an icon, while keeping the full
+interface when added to the desktop.
+
+- **Inline input field:** click to focus, type directly in the panel, and press
+  **Enter** or click **Translate**.
+- **Quick language swap:** displays the active language pair (e.g. `EN ⇄ PT`)
+  and swaps source and target languages with a single click.
+- **Result popup:** displays the translated text in a compact popup with a
+  one-click copy button. Automatic clipboard copy and clearing the input field
+  after translation can be enabled in the widget settings.
+
+![Compact panel version](assets/compact-panel.jpg)
+
 ## Offline dictionaries
 
 Open the widget configuration (**General → Offline Dictionaries**) or select
