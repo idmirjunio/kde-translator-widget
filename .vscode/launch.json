@@ -5,7 +5,7 @@
             "name": "Depurar Widget no Plasmoidviewer",
             "type": "qml",
             "request": "launch",
-            "program": "/usr/bin/plasmoidviewer",
+            "program": "XDG_DATA_DIRS=\"${workspaceFolder}/contents:$XDG_DATA_DIRS:/usr/local/share:/usr/share\" /usr/bin/plasmoidviewer",
             "args": [
                 "-a",
                 "${workspaceFolder}",
