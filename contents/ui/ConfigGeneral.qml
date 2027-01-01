@@ -15,6 +15,7 @@ KCM.SimpleKCM {
     property string cfg_fromLang: "English"
     property string cfg_toLang: "Japanese"
     property alias cfg_autoCopyTranslation: autoCopyCheckBox.checked
+    property alias cfg_clearInputAfterTranslation: clearInputCheckBox.checked
     property alias cfg_googleApiKey: googleKeyField.text
     property alias cfg_mymemoryEmail: mymemoryEmailField.text
     property alias cfg_deeplApiKey: deeplKeyField.text
@@ -32,6 +33,7 @@ KCM.SimpleKCM {
     property string cfg_fromLangDefault
     property string cfg_toLangDefault
     property bool cfg_autoCopyTranslationDefault
+    property bool cfg_clearInputAfterTranslationDefault
     property string cfg_googleApiKeyDefault
     property string cfg_mymemoryEmailDefault
     property string cfg_deeplApiKeyDefault
@@ -254,6 +256,12 @@ KCM.SimpleKCM {
             id: autoCopyCheckBox
             Kirigami.FormData.label: i18n("Clipboard")
             text: i18n("Automatically copy translations to clipboard")
+        }
+
+        QQC2.CheckBox {
+            id: clearInputCheckBox
+            Kirigami.FormData.label: i18n("Input")
+            text: i18n("Clear input field after translation")
         }
 
         Kirigami.Separator {

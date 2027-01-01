@@ -28,6 +28,7 @@ PlasmoidItem {
     readonly property string toLang: Plasmoid.configuration.toLang || "Japanese"
     readonly property string translationEngine: Plasmoid.configuration.translationEngine || "ai"  // "offline", "google", "mymemory", "deepl", or "ai"
     readonly property bool autoCopyTranslation: Boolean(Plasmoid.configuration.autoCopyTranslation)
+    readonly property bool clearInputAfterTranslation: Boolean(Plasmoid.configuration.clearInputAfterTranslation)
 
    //Histórico de conversas para o provedor de IA selecionado.
     property var aiChatHistory: []
@@ -145,11 +146,13 @@ PlasmoidItem {
                     }
                 }
 
-                onAccepted: root.translateFromPanel(text)
+                onAccepted: root.translateFromPanel(text, function() {
+                    panelInputField.text = "";
+                })
             }
 
             PlasmaComponents.Button {
-                text: "⇄" 
+                text: root.shortLanguageCode(root.fromLang) + " ⇄ " + root.shortLanguageCode(root.toLang)
                 enabled: !root.translationInProgress && root.fromLang !== root.toLang
                 onClicked: root.swapLanguages()
 
@@ -161,7 +164,9 @@ PlasmoidItem {
             PlasmaComponents.Button {
                 text: root.translationInProgress ? "…" : "Translate"
                 enabled: !root.translationInProgress
-                onClicked: root.translateFromPanel(panelInputField.text)
+                onClicked: root.translateFromPanel(panelInputField.text, function() {
+                    panelInputField.text = "";
+                })
             }
         }
     }
@@ -296,8 +301,11 @@ PlasmoidItem {
                         text: root.translationInProgress ? "Translating…" : "Translate"
                         enabled: !root.translationInProgress
                         Layout.fillWidth: true
-                        onClicked: root.translateText(inputTextField.text, function(result) {
+                        onClicked: root.translateText(inputTextField.text, function(result, isSuccess) {
                             root.translationOutput = result;
+                            if (isSuccess && root.clearInputAfterTranslation) {
+                                inputTextField.text = "";
+                            }
                         })
                     }
 
@@ -422,20 +430,24 @@ PlasmoidItem {
         copyFeedbackTimer.restart();
     }
 
-    function translateFromPanel(text) {
-        root.translateText(text, function(result) {
+    function translateFromPanel(text, clearInputCallback) {
+        root.translateText(text, function(result, isSuccess) {
             root.panelResultText = result;
             root.panelResultMode = true;
             root.expanded = true;
+            if (isSuccess && root.clearInputAfterTranslation && typeof clearInputCallback === "function") {
+                clearInputCallback();
+            }
         });
     }
 
     function completeTranslation(callback, result, isSuccess) {
+        var succeeded = isSuccess === true;
         root.translationInProgress = false;
-        if (isSuccess === true && root.autoCopyTranslation) {
+        if (succeeded && root.autoCopyTranslation) {
             root.copyToClipboard(result);
         }
-        callback(result);
+        callback(result, succeeded);
     }
 
     // Execute a tradução usando o mecanismo selecionado. O chamador fornece o
